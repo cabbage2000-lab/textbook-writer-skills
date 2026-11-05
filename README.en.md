@@ -119,6 +119,13 @@ Stages 1–5 are driven by the orchestrator `textbook`, and `.progress.json` is 
 
 Three hosts are supported: Claude Code, Codex, and WorkBuddy.
 
+### WorkBuddy expert package
+
+Run `python3 scripts/package_workbuddy_expert.py` to build a single **Textbook Writer** expert with all five skills and subject profiles.
+Upload `dist/workbuddy-expert/textbook-writer-expert-0.7.0.zip` through the WorkBuddy **Expert (Agent)** entry.
+See the [publishing guide](docs/workbuddy-publishing.md) for bilingual metadata, the avatar, checksums, and host acceptance checks.
+The local package is ready; platform upload and WorkBuddy runtime verification have not been performed.
+
 ### Installation
 
 **Copy the block below that matches your agent and paste it to them** — the agent does the install; you don't type a single command.

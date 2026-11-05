@@ -117,6 +117,18 @@ AI 很乐意一章一章罗列概念，像把百科词条装订成册：没有�
 
 三个宿主都能用：Claude Code、Codex、WorkBuddy。
 
+### WorkBuddy 专家包
+
+已提供「教材写作专家」打包入口，一个专家内置全部 5 个技能与学科档案：
+
+```bash
+python3 scripts/package_workbuddy_expert.py
+```
+
+生成 `dist/workbuddy-expert/textbook-writer-expert-0.7.0.zip`，用于 WorkBuddy 开放平台的**专家（Agent）**入口。
+双语市场资料、头像、校验清单与上传后验收说明见 [专家包发布指南](docs/workbuddy-publishing.md)。
+本地附件已准备，尚未上传或完成 WorkBuddy 宿主实测。以下散装及插件安装方式仍可使用。
+
 ### 安装
 
 **复制下面对应你的智能体的那段话，粘贴给它就行**——它会自己装完，你不用敲任何命令。

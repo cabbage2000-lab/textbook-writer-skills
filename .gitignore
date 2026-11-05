@@ -7,9 +7,10 @@ __pycache__/
 # skill 试跑与 eval 运行产物（evals/evals.json 用例定义要入库，运行结果不入库）
 evals/workspace/
 
-# docs 下只保留 adr/（架构决策记录）入库，其余（PRD、调研、超能力计划等本地文档）不入库
+# docs 下保留 adr/ 与专家包发布指南入库，其余本地设计、调研文档不入库
 docs/*
 !docs/adr/
+!docs/workbuddy-publishing.md
 
 # MCP 工具运行缓存
 .playwright-mcp/
@@ -19,3 +20,6 @@ skills/*.txt
 
 # SkillHub CLI 运行产物
 .skills_store_lock.json
+
+# 本地生成的专家上传附件（源资料与打包脚本入库）
+dist/

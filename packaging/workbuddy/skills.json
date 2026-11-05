@@ -1,0 +1,27 @@
+{
+  "textbook": {
+    "display_name_en": "Textbook Writing Workflow",
+    "description_zh": "从教学定位到审核定稿编写整本教材，支持已有素材、逐章写作与中断续写；教学目标和章节规划须经作者分别确认。本专家包已内置所需配套技能。",
+    "description_en": "Write or revise a complete textbook through backward design, two author approval gates, chapter drafting, and final review, with resumable progress. Companion skills are bundled."
+  },
+  "textbook-outline": {
+    "display_name_en": "Textbook Outline Design",
+    "description_zh": "确定读者与教学定位，设计 UbD 预期结果、章节树、习题梯度和表现性任务；两个关卡分别等待作者确认。本专家包已内置所需配套技能。",
+    "description_en": "Design learning outcomes, chapter structure, exercise progression, and performance tasks using UbD, with separate author approvals for outcomes and the outline. Companion skills are bundled."
+  },
+  "textbook-chapter": {
+    "display_name_en": "Textbook Chapter Writing",
+    "description_zh": "按大纲或现有素材写作、修订单章，组织概念讲解、示范例题、引导练习和独立习题；只读取本章必要上下文。本专家包已内置所需配套技能。",
+    "description_en": "Draft or revise one chapter from an outline or source materials, combining explanations, worked examples, guided practice, and independent exercises using only chapter-relevant context. Companion skills are bundled."
+  },
+  "textbook-exercises": {
+    "display_name_en": "Textbook Exercise Design",
+    "description_zh": "生成示范例题、引导练习和独立习题，按学科档案逐题核验答案，标注认知层级及无法核验的部分。本专家包已内置所需配套技能。",
+    "description_en": "Create worked examples, guided practice, and independent exercises; verify every answer using the subject profile, label cognitive levels, and flag unverifiable results. Companion skills are bundled."
+  },
+  "textbook-init": {
+    "display_name_en": "Textbook Workspace Setup",
+    "description_zh": "动笔前规划并创建教材工作目录，按需准备 Git 和工作说明，输出主流程交接信息；不代替教学设计，也不创建进度状态。本专家包已内置所需配套技能。",
+    "description_en": "Plan and create a textbook workspace, optionally prepare Git and workspace notes, and hand off to the writing workflow without starting instructional design or creating progress state. Companion skills are bundled."
+  }
+}

@@ -1,0 +1,4 @@
+Generated with the built-in imagegen tool on 2026-11-05.
+Final asset: avatars/expert.png; resized to 512x512 PNG with macOS sips.
+Prompt:
+Use case: stylized-concept. Asset type: square WorkBuddy expert marketplace avatar for a textbook-writing and curriculum-design assistant. Primary request: an original friendly illustrated textbook editor character, a small wise owl wearing round spectacles, holding an open textbook and a pencil, with subtle organized page tabs. Style: polished tactile paper-cut illustration, professional and approachable, simple broad shapes readable at small avatar size, not photorealistic. Composition: one centered bust with generous margin for circular cropping, plain warm ivory background. Restrained forest-green, cream and muted amber palette. No text, letters, logos, watermark, badges or claims of certification. Deliver a square image, preferably 512x512 PNG.

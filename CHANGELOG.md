@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 WorkBuddy「教材写作专家」分发包：一个 Agent 内置全部五个技能、三个学科档案及 Word 提取脚本，配套双语市场资料、原创头像和发布指南。
+- 新增标准库打包脚本 `scripts/package_workbuddy_expert.py`，生成版本化 ZIP、文件哈希清单与 SHA256SUMS；补齐市场 frontmatter，保持原技能正文和引用布局不变。
+- 新增专家 ZIP 集成测试：校验声明、市场字段、资源完整性、许可、原正文保真、可复现构建，并在独立解压目录实际运行 Word 提取脚本。
+
+### Notes
+
+- 原五个 skill、交接契约及已有插件清单未修改。专家入口沿用双 gate、逐题核验与主流程独占状态规则；尚未上传、提审或进行 WorkBuddy 宿主行为验收。
+
+### Verification
+
+- 2026-11-05：结构校验、64 项单元与集成测试、`git diff --check` 通过；解压后的 Word 脚本实际提取正文和表格定位成功，同输入重复构建的 ZIP 字节一致。未重跑完整教材写作 evals；WorkBuddy 专家路由与双 gate 行为仍待宿主实测。
+
 ## [0.7.0] - 2026-10-19
 
 ### Added
