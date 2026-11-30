@@ -14,15 +14,15 @@
 
 | 用户意图（触发词示例） | 读取并遵循 |
 | --- | --- |
-| 写教材 / 写一本…教材 / 编写课程讲义 / 系统教材 | `skills/textbook/SKILL.md` |
+| 写整本教材 / 用讲义写教材 / 续写已有教材项目 / 修订教材项目里的第 X 章 | `skills/textbook/SKILL.md` |
 | 设计教材大纲 / 教材规划 / 课程体系设计 | `skills/textbook-outline/SKILL.md` |
-| 写第 X 章 / 按大纲写这一章 | `skills/textbook-chapter/SKILL.md` |
+| 独立写一章 / 按大纲单写这一章 / 只修订一份独立章稿 | `skills/textbook-chapter/SKILL.md` |
 | 出几道题 / 给这一章生成例题 | `skills/textbook-exercises/SKILL.md` |
 | 初始化教材项目 / 创建或规划教材工作目录 | `skills/textbook-init/SKILL.md` |
 
 ## 跨 skill 调用桥接
 
-各 SKILL.md 内部已写明"使用 Skill 工具调用对方 skill；若 Skill 工具不可用或未注册，直接读取对方 SKILL.md 并严格遵循其指令执行"的降级路径（例：`skills/textbook/SKILL.md` 第 42、56 行，`skills/textbook-chapter/SKILL.md` 第 33 行）。没有 Skill 工具的宿主天然命中这条降级分支：主 skill 调子 skill、子 skill 相互调用时，都直接读取被调用方的 SKILL.md 并遵循执行，无需任何额外适配。另一处同款降级是 `textbook-outline`、`textbook-init` 的一轮提问——宿主没有 AskUserQuestion 一类结构化提问工具时，降级为编号提问、等待文本回复，收集到的信息完全一致。
+各 SKILL.md 内部已写明"使用 Skill 工具调用对方 skill；若 Skill 工具不可用或未注册，直接读取对方 SKILL.md 并严格遵循其指令执行"的降级路径（见主流程的「阶段 1–3」「阶段 4」及单章写作的题目生成步骤）。没有 Skill 工具的宿主天然命中这条降级分支：主 skill 调子 skill、子 skill 相互调用时，都直接读取被调用方的 SKILL.md 并遵循执行，无需任何额外适配。另一处同款降级是 `textbook-outline`、`textbook-init` 的一轮提问——宿主没有 AskUserQuestion 一类结构化提问工具时，降级为编号提问、等待文本回复，收集到的信息完全一致。
 
 ## 三条红线（细节以对应 SKILL.md / `handoff-contract.md` 为准，此处只提醒不重述）
 

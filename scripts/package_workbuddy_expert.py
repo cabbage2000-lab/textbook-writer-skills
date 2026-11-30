@@ -7,17 +7,17 @@ import argparse
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
-import posixpath
 import re
 import struct
 import subprocess
-from urllib.parse import unquote, urlsplit
 import zipfile
 
-from validate_skills import validate, validate_manifests, validate_subject_profiles
+from validate_skills import (
+    SUITE_SKILLS as SKILLS, WORD_EXTRACTOR, runtime_resource_links,
+    validate, validate_manifests, validate_subject_profiles,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ("textbook", "textbook-outline", "textbook-chapter", "textbook-exercises", "textbook-init")
 SKILL_FIELDS = ("name", "description", "display_name", "display_name_en", "description_zh",
                 "description_en", "version", "author")
 
@@ -120,20 +120,15 @@ def validate_expert(plugin: dict, files: dict[str, bytes]) -> None:
     if (len(avatar) < 24 or len(avatar) > 500_000 or avatar[:8] != b"\x89PNG\r\n\x1a\n"
             or struct.unpack(">II", avatar[16:24]) != (512, 512)):
         raise ValueError("Avatar must be a 512x512 PNG under 500 KB")
+    if not files.get(WORD_EXTRACTOR):
+        raise ValueError(f"Missing bundled Word extractor: {WORD_EXTRACTOR}")
     for path, content in files.items():
         if PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
             raise ValueError(f"Unsafe archive path: {path}")
         if not path.endswith(".md"):
             continue
-        for link in re.findall(r"\]\(([^)]+)\)", content.decode("utf-8")):
-            parsed = urlsplit(link)
-            if parsed.scheme or parsed.netloc or not parsed.path:
-                continue
-            target = posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(parsed.path)))
-            # Chapter-template links to future textbook outputs are runtime examples.
-            required = ("references/" in parsed.path or "scripts/" in parsed.path or "profiles/" in parsed.path
-                        or parsed.path.endswith("SKILL.md") or parsed.path == "LICENSE")
-            if required and target not in files:
+        for link, target in runtime_resource_links(path, content.decode("utf-8")):
+            if target not in files:
                 raise ValueError(f"Broken bundled resource: {path} -> {link}")
 
 

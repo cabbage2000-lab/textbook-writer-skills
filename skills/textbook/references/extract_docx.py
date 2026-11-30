@@ -40,6 +40,11 @@ def extract_docx(path: Path) -> str:
     if body is None:
         raise ValueError(".docx document has no body")
 
+    # Text boxes can contain their own paragraphs, even inside a table cell.
+    # Exclude their contents before either paragraph traversal.
+    for text_box in body.findall(".//" + W + "txbxContent"):
+        text_box.clear()
+
     lines = []
     paragraph_number = 0
     table_number = 0

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="784" viewBox="0 0 900 784" role="img" aria-labelledby="t d">
   <title id="t">From the author's seat: the five steps of writing a textbook</title>
-  <desc id="d">Starting from one sentence by the author, the pipeline runs through scoping, the five UbD elements (stop 1, waiting for the author's OK), the chapter tree and Bloom gradient (stop 2, waiting for the author's OK), chapter-by-chapter writing in the four-part rhythm (answers recomputed, context isolated, progress saved so work resumes after a break), and a final read-through, delivering one ready-to-use textbook folder.</desc>
+  <desc id="d">The author confirms the UbD design and chapter plan at two separate stops. Each chapter uses its outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional source excerpts. The profile determines how each answer is checked. A new book includes a preface, design, chapters, glossary, separate answers in 98-参考答案.md and a performance task with its rubric in 99-表现性任务.md.</desc>
   <style>
     text { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     .h1 { font-size: 17px; font-weight: 700; fill: #1F2328; }
@@ -20,7 +20,7 @@
   <rect x="0.5" y="0.5" width="899" height="783" rx="14" fill="#FBFAF8" stroke="#E7E2D9"/>
 
   <text class="h1" x="32" y="46">How it works, from where the author sits</text>
-  <text class="h2" x="32" y="68">Two stops where it waits for your call · every computed answer really checked · resume after any break</text>
+  <text class="h2" x="32" y="68">Two author approvals · each answer checked using the subject profile · progress saved after each chapter</text>
 
   <!-- timeline -->
   <line x1="52" y1="108" x2="52" y2="740" stroke="#CBD5DE" stroke-width="2"/>
@@ -109,11 +109,11 @@
 
   <circle cx="104" cy="562" r="7" fill="#2E7D5B"/>
   <path d="M100.6,562 l2.4,2.6 l4.4,-5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text class="cd" x="118" y="566">Every computed answer is recomputed before it ships; what cannot be verified is tagged “needs author review”</text>
+  <text class="cd" x="118" y="566">Each item follows the subject profile. Recompute calculations, check sources for quotations and data, and flag unresolved items.</text>
 
   <circle cx="104" cy="583" r="7" fill="#5B6B7C"/>
   <rect x="100.5" y="579.5" width="7" height="7" rx="1.4" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-  <text class="cd" x="118" y="587">Each chapter sees only its outline slice, the glossary and the previous summary — never other chapters' prose</text>
+  <text class="cd" x="118" y="587">Each chapter gets its outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional excerpts.</text>
 
   <circle cx="104" cy="604" r="7" fill="#5B6B7C"/>
   <path d="M104,600.2 v4.4 M101.7,602.6 l2.3,2.4 l2.3,-2.4 M100.9,607.8 h6.2" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -131,13 +131,17 @@
   <circle cx="52" cy="740" r="14" fill="#2E7D5B"/>
   <path d="M46.2,740 l4,4.4 l7.4,-8.4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="78" y="718" width="790" height="44" rx="10" fill="#F1F8F3" stroke="#C9E2D3"/>
-  <text class="out" x="98" y="745">Delivered · a ready-to-use folder</text>
-  <rect x="360" y="729" width="103" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
-  <text class="chip" x="411" y="744" text-anchor="middle">00-design.md</text>
-  <rect x="473" y="729" width="140" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
-  <text class="chip" x="543" y="744" text-anchor="middle">01…NN-chapters.md</text>
-  <rect x="623" y="729" width="96" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
-  <text class="chip" x="671" y="744" text-anchor="middle">glossary.md</text>
-  <rect x="729" y="729" width="82" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
-  <text class="chip" x="770" y="744" text-anchor="middle">rubric.md</text>
+  <text class="out" x="98" y="745">New book</text>
+  <rect x="192" y="729" width="86" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="235" y="744" text-anchor="middle">00-前言.md</text>
+  <rect x="286" y="729" width="106" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="339" y="744" text-anchor="middle">00-教材设计.md</text>
+  <rect x="400" y="729" width="120" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="460" y="744" text-anchor="middle">NN-&lt;章标题&gt;.md</text>
+  <rect x="528" y="729" width="75" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="565.5" y="744" text-anchor="middle">术语表.md</text>
+  <rect x="611" y="729" width="108" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="665" y="744" text-anchor="middle">98-参考答案.md</text>
+  <rect x="727" y="729" width="123" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="788.5" y="744" text-anchor="middle">99-表现性任务.md</text>
 </svg>

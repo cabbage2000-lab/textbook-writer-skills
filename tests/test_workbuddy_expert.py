@@ -70,9 +70,11 @@ class WorkBuddyExpertTest(unittest.TestCase):
         workspace = self.directory / "user-project"
         workspace.mkdir(exist_ok=True)
         document = workspace / "lecture.docx"
+        text_box = ('<w:drawing><w:txbxContent><w:p><w:r><w:t>框内旁注</w:t></w:r></w:p>'
+                    '</w:txbxContent></w:drawing>')
         xml = ('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-               '<w:body><w:p><w:r><w:t>教材素材</w:t></w:r></w:p>'
-               '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>数据表格</w:t></w:r></w:p>'
+               f'<w:body><w:p><w:r><w:t>教材素材</w:t>{text_box}</w:r></w:p>'
+               f'<w:tbl><w:tr><w:tc><w:p><w:r><w:t>数据表格</w:t>{text_box}</w:r></w:p>'
                '</w:tc></w:tr></w:tbl></w:body></w:document>')
         with zipfile.ZipFile(document, "w") as bundle:
             bundle.writestr("word/document.xml", xml)
@@ -87,12 +89,20 @@ class WorkBuddyExpertTest(unittest.TestCase):
 
     def test_missing_resources_are_rejected(self):
         for path in ("skills/textbook/SKILL.md", "skills/textbook/references/handoff-contract.md",
-                     "skills/textbook/references/profiles/economics.md", "avatars/expert.png"):
+                     "skills/textbook/references/profiles/economics.md",
+                     "skills/textbook/references/extract_docx.py", "avatars/expert.png"):
             with self.subTest(path=path):
                 files = dict(self.files)
                 del files[path]
                 with self.assertRaises(ValueError):
                     packager.validate_expert(self.manifest["expert"], files)
+
+    def test_same_directory_link_is_checked_in_the_packaged_body(self):
+        files = dict(self.files)
+        contract = "skills/textbook/references/handoff-contract.md"
+        files[contract] += b"\n[workflow](missing-material-workflow.md#section)\n"
+        with self.assertRaisesRegex(ValueError, "missing-material-workflow"):
+            packager.validate_expert(self.manifest["expert"], files)
 
     def test_invalid_market_metadata_is_rejected(self):
         for field, value in (

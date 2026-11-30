@@ -7,7 +7,7 @@ skill 结构检查（validate）：
 3. frontmatter 仅含白名单字段（防手误写入无效字段被静默忽略）
 4. SKILL.md ≤ 500 行（渐进披露预算：超限内容应下沉到 references/）
 5. 所有 .md 文件不含占位符（TBD/TODO/FIXME/XXX/待补充/占位）
-6. 所有 .md 中引用的 references/ 相对路径（含多级 ../ 跨 skill）都存在
+6. 技能正文的本地运行资源链接（含同目录文件、锚点及跨 skill 路径）都指向实际文件
 7. references/ 及其子目录下每个 .md 实质内容 ≥ 500 字节
 
 学科档案检查（validate_subject_profiles）：学科差异收拢在可插拔的档案里，
@@ -34,13 +34,17 @@ plugin 清单检查（validate_manifests）：三个宿主各要一套清单，�
 12. 三个 .*-plugin/ 目录只放清单文件——skills/ 必须在仓库根（plugin 根），
     塞进清单目录会导致一个 skill 都加载不到
 13. 学科档案规格文件与至少一份档案存在（缺了它们，四个可变点就会重新弥散回各 skill）
+16. 仓库模式下，五个预定技能入口及 Word 提取脚本齐全
 
 用法：python3 scripts/validate_skills.py [skills_root]
 """
 import json
+import posixpath
 import re
 import sys
+from itertools import chain
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 PLACEHOLDER_PATTERNS = [
     r"\bTBD\b", r"\bTODO\b", r"\bFIXME\b", r"\bXXX\b", r"待补充", r"占位",
@@ -57,7 +61,13 @@ ALLOWED_FRONTMATTER_KEYS = {
     "compatibility", "metadata",
     "slug", "displayName", "summary",
 }
-REF_LINK_RE = re.compile(r"[(`]((?:\.\./)*(?:[\w-]+/)*references/[\w./-]+?\.md)[)`]")
+SUITE_SKILLS = ("textbook", "textbook-outline", "textbook-chapter", "textbook-exercises", "textbook-init")
+WORD_EXTRACTOR = "skills/textbook/references/extract_docx.py"
+FENCED_BLOCK = re.compile(
+    r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL
+)
+MARKDOWN_DESTINATION = re.compile(r"\]\([ \t]*(<[^>\n]+>|[^\s)]+)")
+INLINE_REFERENCE = re.compile(r"`((?:\.\./)*(?:[\w-]+/)*references/[\w./-]+\.md(?:#[^\s`]*)?)`")
 # 学科档案层：内核 skill 持有规格，各档案放 profiles/ 下（详见 subject-profile-spec.md）
 PROFILE_SPEC_REL = Path("textbook/references/subject-profile-spec.md")
 PROFILE_DIR_REL = Path("textbook/references/profiles")
@@ -142,12 +152,28 @@ def check_skill_md(skill_dir: Path, errors: list[str]) -> None:
         )
 
 
+def runtime_resource_links(source: str, text: str):
+    """Yield local references and their installation-relative targets in source or packaged prose."""
+    prose = FENCED_BLOCK.sub("", text)
+    destinations = chain(MARKDOWN_DESTINATION.findall(prose), INLINE_REFERENCE.findall(prose))
+    for destination in destinations:
+        url = urlsplit(destination.strip("<>"))
+        path = unquote(url.path)
+        if url.scheme or url.netloc or not path or path.startswith("/"):
+            continue
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(source), path))
+        # Repository evaluation fixtures are referenced for contributors and live outside the install.
+        if source.startswith("skills/") and target.startswith("evals/"):
+            continue
+        yield path, target
+
+
 def check_reference_links(md_file: Path, skills_root: Path, errors: list[str]) -> None:
     """引用完整性覆盖所有 .md，不只 SKILL.md——档案层与内核互引密度高，断链要当场发现。"""
     text = md_file.read_text(encoding="utf-8")
     rel = md_file.relative_to(skills_root)
-    for ref in REF_LINK_RE.findall(text):
-        if not (md_file.parent / ref).resolve().exists():
+    for ref, _ in runtime_resource_links(f"skills/{rel.as_posix()}", text):
+        if not (md_file.parent / ref).is_file():
             errors.append(f"{rel}: 引用的文件不存在 {ref}")
 
 
@@ -191,15 +217,31 @@ def _section_body(text: str, heading: str) -> str:
     return rest[:nxt.start()] if nxt else rest
 
 
+# Each backslash escape consumes the next character, including another backslash.
+TABLE_TOKENS = re.compile(r"\\.|[|]")
+
+
+def _table_cells(line: str) -> list[str]:
+    cells = []
+    start = 1  # All rows passed here have a leading pipe.
+    for token in TABLE_TOKENS.finditer(line, start):
+        if token[0] == "|":
+            cells.append(line[start:token.start()].strip())
+            start = token.end()
+    if start < len(line):
+        cells.append(line[start:].strip())
+    return cells
+
+
 def _table_rows(body: str) -> list[list[str]]:
-    """解析 Markdown 表格，返回去掉表头与分隔行的数据行（每行为单元格列表）。"""
+    """返回表头和数据行，跳过 Markdown 表格的分隔行。"""
     rows = []
     for line in body.splitlines():
         line = line.strip()
         if not line.startswith("|"):
             continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if all(set(c) <= set("-: ") for c in cells):  # 分隔行
+        cells = _table_cells(line)
+        if all(re.fullmatch(r":?-+:?", cell) for cell in cells):
             continue
         rows.append(cells)
     return rows
@@ -219,7 +261,7 @@ def check_profile(md_file: Path, skills_root: Path, errors: list[str]) -> None:
         errors.append(f"{rel}: 第 2 节没有题型表（表头须为 {' | '.join(PROFILE_TABLE_HEADER)}）")
         return
     header, data = rows[0], rows[1:]
-    if tuple(header[:4]) != PROFILE_TABLE_HEADER:
+    if tuple(header) != PROFILE_TABLE_HEADER:
         errors.append(
             f"{rel}: 第 2 节表头为 {header}，必须是 {list(PROFILE_TABLE_HEADER)}"
             "——表头固定才能机械校验验证手段是否填了"
@@ -228,8 +270,8 @@ def check_profile(md_file: Path, skills_root: Path, errors: list[str]) -> None:
     if not data:
         errors.append(f"{rel}: 第 2 节题型表没有任何题型")
     for row in data:
-        if len(row) < 4:
-            errors.append(f"{rel}: 第 2 节题型行列数不足（{row}），四列都必须填")
+        if len(row) != len(PROFILE_TABLE_HEADER):
+            errors.append(f"{rel}: 第 2 节题型行需要四列，实际为 {len(row)} 列（{row}）")
             continue
         if row[2].lower() in PROFILE_EMPTY_MEANS:
             errors.append(
@@ -492,6 +534,10 @@ def validate_repo_health(repo_root: Path) -> list[str]:
                 f"{dirname}/: 出现了不该有的内容 {extra}——该目录只放清单文件，"
                 "skills/ 必须在仓库根（plugin 根），放错位置装上后一个 skill 都加载不到"
             )
+    expected = [f"skills/{name}/SKILL.md" for name in SUITE_SKILLS] + [WORD_EXTRACTOR]
+    for relative in expected:
+        if not (repo_root / relative).is_file():
+            errors.append(f"{relative}: 套件缺少运行所需的文件")
     skills_root = repo_root / "skills"
     if not (skills_root / PROFILE_SPEC_REL).exists():
         errors.append(

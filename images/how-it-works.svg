@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="784" viewBox="0 0 900 784" role="img" aria-labelledby="t d">
   <title id="t">作者视角：写一本教材会经历的五步</title>
-  <desc id="d">从作者一句话开始，依次经过教学定位、UbD 五件套（停点 1 等作者确认）、章节树与 Bloom 难度梯度（停点 2 等作者确认）、按四段式逐章写作（例题真算复核、上下文隔离、每章存盘可续写）、通读定稿，最后交付一个教材目录。</desc>
+  <desc id="d">作者确定教学定位，先后确认 UbD 五件套和章节规划。每章采用本章大纲、UbD 要素、术语表、前章小结、学科档案、答案排版与可选的本章素材，按学科档案逐题核验。新书默认分离答案，交付目录含 00-前言.md、00-教材设计.md、逐章正文、术语表.md、98-参考答案.md 和含评分标准的 99-表现性任务.md。</desc>
   <style>
     text { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; }
     .h1 { font-size: 17px; font-weight: 700; fill: #1F2328; }
@@ -20,7 +20,7 @@
   <rect x="0.5" y="0.5" width="899" height="783" rx="14" fill="#FBFAF8" stroke="#E7E2D9"/>
 
   <text class="h1" x="32" y="46">作者视角：写一本教材，你会经历这五步</text>
-  <text class="h2" x="32" y="68">两处停下来等你拍板 · 每道计算题真算复核 · 中断了从断点接着写</text>
+  <text class="h2" x="32" y="68">两处等待作者确认 · 按学科档案逐题核验 · 每章完成后保存进度</text>
 
   <!-- 时间轴 -->
   <line x1="52" y1="108" x2="52" y2="740" stroke="#CBD5DE" stroke-width="2"/>
@@ -109,11 +109,11 @@
 
   <circle cx="104" cy="562" r="7" fill="#2E7D5B"/>
   <path d="M100.6,562 l2.4,2.6 l4.4,-5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text class="cd" x="118" y="566">每道计算题都实际复算核对后才写进书，确实算不了的标注「需作者确认」，绝不假装验证过</text>
+  <text class="cd" x="118" y="566">按学科档案核验每道题。计算题独立复算，引文和统计数据核对来源，无法核实的标「需作者确认」</text>
 
   <circle cx="104" cy="583" r="7" fill="#5B6B7C"/>
   <rect x="100.5" y="579.5" width="7" height="7" rx="1.4" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-  <text class="cd" x="118" y="587">写每章只看这章的大纲切片 + 术语表 + 前一章小结，不读别章正文——十几章也不会撑爆上下文</text>
+  <text class="cd" x="118" y="587">每章使用本章大纲、UbD 要素、术语表、前章小结、学科档案、答案排版和可选的本章素材</text>
 
   <circle cx="104" cy="604" r="7" fill="#5B6B7C"/>
   <path d="M104,600.2 v4.4 M101.7,602.6 l2.3,2.4 l2.3,-2.4 M100.9,607.8 h6.2" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -131,13 +131,17 @@
   <circle cx="52" cy="740" r="14" fill="#2E7D5B"/>
   <path d="M46.2,740 l4,4.4 l7.4,-8.4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="78" y="718" width="790" height="44" rx="10" fill="#F1F8F3" stroke="#C9E2D3"/>
-  <text class="out" x="98" y="745">交付 · 一个能直接用的教材目录</text>
-  <rect x="300" y="729" width="108" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
-  <text class="chip" x="354" y="744" text-anchor="middle">00-教材设计.md</text>
-  <rect x="418" y="729" width="134" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
-  <text class="chip" x="485" y="744" text-anchor="middle">01…NN-各章正文.md</text>
-  <rect x="562" y="729" width="76" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
-  <text class="chip" x="600" y="744" text-anchor="middle">术语表.md</text>
-  <rect x="648" y="729" width="146" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
-  <text class="chip" x="721" y="744" text-anchor="middle">综合任务与评分标准.md</text>
+  <text class="out" x="98" y="745">新书目录</text>
+  <rect x="192" y="729" width="86" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="235" y="744" text-anchor="middle">00-前言.md</text>
+  <rect x="286" y="729" width="106" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="339" y="744" text-anchor="middle">00-教材设计.md</text>
+  <rect x="400" y="729" width="120" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="460" y="744" text-anchor="middle">NN-&lt;章标题&gt;.md</text>
+  <rect x="528" y="729" width="75" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="565.5" y="744" text-anchor="middle">术语表.md</text>
+  <rect x="611" y="729" width="108" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="665" y="744" text-anchor="middle">98-参考答案.md</text>
+  <rect x="727" y="729" width="123" height="22" rx="6" fill="#E8F3EC" stroke="#C3DFCE"/>
+  <text class="chip" x="788.5" y="744" text-anchor="middle">99-表现性任务.md</text>
 </svg>

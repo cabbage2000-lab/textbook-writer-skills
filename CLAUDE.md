@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 仓库性质
 
-这是一个 agent skills/plugin 仓库（目标宿主：Claude Code / Codex / WorkBuddy）：产品本身是 `skills/` 下的 5 个 Markdown skill（"给模型看的程序"），没有传统应用代码。**改一行指令就可能改变 skill 的运行行为**，而结构校验和单元测试只能保证文件形态正确，行为质量必须靠 evals 真实运行来检验——这是本仓库三层防线设计的出发点。Python 只出现在质量保障脚本中（零第三方依赖，3.10+ 标准库）。
+这是一个 agent skills/plugin 仓库（目标宿主：Claude Code / Codex / WorkBuddy）：产品本身是 `skills/` 下的 5 个 Markdown skill（"给模型看的程序"），没有传统应用代码。**改一行指令就可能改变 skill 的运行行为**，而结构校验和单元测试只能保证文件形态正确，行为质量必须靠 evals 真实运行来检验——这是本仓库三层防线设计的出发点。随技能分发的 Word 提取器与仓库的质量、打包脚本均使用 Python 3.10+ 标准库。
 
 领域：以 UbD 逆向设计为内核的教材写作流水线（学科无关内核 + 可插拔学科档案；内置 `stem`、`humanities`、`economics` 三份档案，`humanities` 的大纲与单章两条路径已由 eval 7、8 实跑验证，`economics` 的 eval 9、10 待跑）。设计依据源自 PRD 与前期调研（本地 `docs/` 目录留存，不纳入版本库）；版本库内可查的架构决策摘要见 [docs/adr/](docs/adr/README.md)。
 
@@ -21,7 +21,7 @@ python3 -m unittest tests.test_validate_skills.ValidateSkillsTest.test_valid_ski
 mkdir -p .claude && ln -s ../skills .claude/skills
 ```
 
-③ 第三道防线是行为测试（evals），**无法自动化**：在新开的会话中（Claude Code 为基线宿主，跨宿主复跑口径见 [evals/README.md](evals/README.md)）输入 [evals/evals.json](evals/evals.json) 用例的 `prompt` 原文真实运行，对照 `assertions` 逐条客观判定（通过/不通过 + 产物证据），任何一条不通过即用例不通过，不许改断言迁就产出。运行产物放 `evals/workspace/`（已 gitignore，用例定义入库、运行产物不入库）。
+③ 在新的宿主会话里逐字输入用例的 `prompt`，逐条对照 `assertions` 与实际产物。含作者确认的用例必须真实停等。记录宿主、版本与产物位置，保存在已忽略的 `evals/workspace/`。Claude Code 为基线宿主。[用例原文](evals/evals.json) · [运行与判定方法](evals/README.md)
 
 ## 架构
 
@@ -76,16 +76,7 @@ textbook-init（独立辅助）  不入调度链：动笔前规划并创建工�
 
 影响半径从大到小：handoff-contract.md / subject-profile-spec.md（各牵动全部 5 个 skill）＞ SKILL.md 的调用契约段（牵动调用方与被调用方两侧）＞ SKILL.md 流程段 / references / 单份档案（只影响本 skill 或用该档案的教材）＞ scripts/tests/docs（不影响 skill 行为，CI 绿即可）。
 
-| 改动位置 | 必跑用例 |
-| -------- | -------- |
-| textbook（含 handoff-contract.md、subject-profile-spec.md） | 1, 2, 3, 4（涉及契约第 3 节落盘布局时补跑 6） |
-| textbook-outline | 1 |
-| textbook-chapter | 2, 3 |
-| textbook-exercises | 2 |
-| textbook-init | 6 |
-| `profiles/stem.md` | 1, 2, 3 |
-| `profiles/humanities.md` | 7, 8 |
-| `profiles/economics.md` | 9, 10 |
+按贡献指南中的「修改 skill 的完成标准」选用例。契约变更须复跑 1–4，素材路径覆盖 11–15，待审草案恢复、逐章回写和大纲接入分别由 16、17、18 检查。其他章节、学科档案和落盘布局的映射一并维护在同一张表。[改动与必跑用例映射](CONTRIBUTING.md) · [用例目录与实跑方法](evals/README.md)
 
 用例 4 只验证中断-续写机制（写 1 章即中断、续 1 章即可判定，不写完全书），耗时 ~40-60 分钟；「整本书写完 + 阶段 5 自检 + 交付摘要」的验收职责在用例 5（数小时）。若改动专门涉及阶段 5 自检或交付摘要逻辑，额外补跑用例 5。
 
@@ -94,7 +85,7 @@ textbook-init（独立辅助）  不入调度链：动笔前规划并创建工�
 - SKILL.md ≤ 500 行——超限把细节下沉到 `references/`（渐进披露：SKILL.md 只放工作流骨架，并明确指路"何时读哪个文件"）；
 - frontmatter：`name` 与目录名一致；`description` 50–1024 字符，承担全部触发职责（写清"何时用 + 干什么 + 何时不用"，带中文触发词示例）；仅允许白名单字段——前 7 个是三宿主读的（name/description/version/license/allowed-tools/compatibility/metadata），后 3 个是 SkillHub 发布要的（slug/displayName/summary），白名单外的字段处处被静默忽略；`version` 必须与 `.claude-plugin/plugin.json` 一致（`validate_skill_versions` 守着，见下条）；
 - `skills/` 下所有 .md 禁止占位符词（TBD、TODO、FIXME、XXX、待补充、占位）；
-- `references/` 及其子目录下每个 .md ≥ 500 字节；**所有** .md 引用的 references 路径（含多级 `../` 跨 skill）必须真实存在；
+- `references/` 及其子目录下每个 `.md` 至少 500 字节。源码和专家包均校验运行所需的本地链接，包括同目录文件、跨技能资源和带锚点的文件名。仓库入口还校验五个技能与 Word 提取脚本。
 - 学科档案：每份 `profiles/<id>.md` 含规格第 3 节的四个固定小节；第 2 节题型表表头固定为 `| 题型 | 示例 | 验证手段 | 无法验证时的降级 |` 且**「验证手段」列不得为空或写"无"**（红线的结构性保障）；规格第 5 节索引表与实际档案文件一一对应；
 - 三宿主六份清单的 name/version/description/license 必须一致，Codex 侧另查 `skills` 指针、`interface` 必填字段、marketplace 条目的 source/policy 形状，CodeBuddy 侧另查 `owner.name` 与条目 `source: "./"`；另有 `validate_skill_versions` 把 5 个 SKILL.md 的 `version` 钉在 `.claude-plugin/plugin.json` 上——发版时这十处一起升版；
 - `.gitignore` 不得忽略 `.claude-plugin`、`.codex-plugin`、`.codebuddy-plugin`、`.agents`（分发清单必须入库）；三个 `.*-plugin/` 里只放清单文件，`skills/` 必须在仓库根（放错位置装上后一个 skill 都加载不到）。
@@ -111,6 +102,6 @@ textbook-init（独立辅助）  不入调度链：动笔前规划并创建工�
 
 ## 修改 skill 的完成标准（DoD）
 
-结构校验通过 → 单元测试全绿 → 按上表重跑受影响的 evals 用例 → 更新 [CHANGELOG.md](CHANGELOG.md) 的 Unreleased 段 → 行为语义有变化时（gate 规则、契约字段、验证纪律）同步更新 README 与受影响 skill 的交叉引用。
+结构校验通过 → 单元测试全绿 → 按贡献指南的映射表重跑受影响的 evals 用例 → 更新 [CHANGELOG.md](CHANGELOG.md) 的 Unreleased 段 → 行为语义有变化时（gate 规则、契约字段、验证纪律）同步更新 README 与受影响 skill 的交叉引用。
 
 新增 skill 清单、发版流程（版本语义：MAJOR = 契约或落盘格式不兼容变更）见 [CONTRIBUTING.md](CONTRIBUTING.md)。

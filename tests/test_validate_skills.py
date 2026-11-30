@@ -8,6 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from validate_skills import (  # noqa: E402
+    SUITE_SKILLS,
+    WORD_EXTRACTOR,
     validate,
     validate_manifests,
     validate_repo_health,
@@ -218,6 +220,16 @@ class ValidateSkillsTest(TempDirTest):
         errors = validate(self.root)
         self.assertTrue(any("gone.md" in e for e in errors))
 
+    def test_sibling_links_resolve_anchors_and_ignore_book_templates(self):
+        skill = make_skill(self.root, "skill-a", refs={"存在 文件.md": FILLER})
+        doc = skill / "references" / "guide.md"
+        text = ("[相邻资源](存在%20文件.md#小节)\n"
+                "```markdown\n[未来章](01-正文.md)\n```\n" + FILLER)
+        doc.write_text(text, encoding="utf-8")
+        self.assertEqual(validate(self.root), [])
+        doc.write_text(text.replace("存在%20文件", "已遗漏"), encoding="utf-8")
+        self.assertTrue(any("已遗漏.md" in error for error in validate(self.root)))
+
     def test_deep_relative_link_resolved(self):
         """多级 ../ 的跨 skill 引用（档案层用得到）能被正确解析。"""
         skill = make_skill(self.root, "skill-a")
@@ -254,6 +266,22 @@ class ValidateSubjectProfilesTest(TempDirTest):
         make_profile_layer(self.root, {"demo": broken})
         errors = validate_subject_profiles(self.root)
         self.assertTrue(any("验证手段为空" in e and "论述" in e for e in errors))
+
+    def test_escaped_math_pipes_preserve_verification_column(self):
+        for method in ("", "独立复算"):
+            with self.subTest(method=method):
+                profile = GOOD_PROFILE.replace("求和 | 用独立路径复算并比对", rf"求 \|x\| | {method}")
+                make_profile_layer(self.root, {"demo": profile})
+                errors = validate_subject_profiles(self.root)
+                if method:
+                    self.assertEqual(errors, [])
+                else:
+                    self.assertTrue(any("验证手段为空" in error for error in errors))
+
+    def test_unescaped_extra_column_is_rejected(self):
+        profile = GOOD_PROFILE.replace("求和 |", "求和 | 多出一列 |")
+        make_profile_layer(self.root, {"demo": profile})
+        self.assertTrue(any("需要四列" in error for error in validate_subject_profiles(self.root)))
 
     def test_none_as_verification_rejected(self):
         broken = GOOD_PROFILE.replace("用独立路径复算并比对", "无")
@@ -440,7 +468,19 @@ class ValidateRepoHealthTest(TempDirTest):
         (self.root / ".gitignore").write_text(
             ".DS_Store\n.claude/\n", encoding="utf-8")
         make_profile_layer(self.root / "skills", {"demo": GOOD_PROFILE})
+        for name in SUITE_SKILLS:
+            make_skill(self.root / "skills", name)
+        (self.root / WORD_EXTRACTOR).write_text("# extractor\n", encoding="utf-8")
         self.assertEqual(validate_repo_health(self.root), [])
+
+    def test_distribution_requires_every_skill_and_word_extractor(self):
+        for name in SUITE_SKILLS:
+            if name != "textbook-init":
+                make_skill(self.root / "skills", name)
+        errors = validate_repo_health(self.root)
+        for path in ("skills/textbook-init/SKILL.md", WORD_EXTRACTOR):
+            self.assertTrue(any(path in error for error in errors))
+        self.assertEqual(validate(self.root / "skills"), [])
 
     def test_missing_profile_spec_rejected(self):
         """档案规格缺失 = 四个可变点重新弥散回各 skill，必须拦住。"""
