@@ -72,7 +72,7 @@ python3 scripts/package_workbuddy_expert.py
 git diff --check
 ```
 
-产物为 `dist/workbuddy-expert/textbook-writer-expert-<version>.zip`、`manifest.json`、`SHA256SUMS.txt`。上传 ZIP；另外两份用于核对元数据与哈希。相同输入在相同构建环境中应得到相同 ZIP；`dist/` 不入库，源资料和脚本入库。
+产物为 `dist/workbuddy-expert/textbook-writer-expert-<version>.zip`、`manifest.json`、`SHA256SUMS.txt`。GitHub 发版排除整个 `dist/workbuddy-expert/`，其中任何文件都不上传为 GitHub Release 附件。作者要求上传到 WorkBuddy 开放平台时，只向专家入口提交 ZIP，另外两份留在本地核对元数据与哈希。相同输入在相同构建环境中应得到相同 ZIP；`dist/` 不入库，源资料和脚本入库。
 
 ### 上传与状态记录
 

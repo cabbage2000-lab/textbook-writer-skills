@@ -108,6 +108,8 @@ python3 -m unittest discover -s tests                 # 单元测试
 3. 打 tag：`git tag v<version> && git push --tags`。
 4. push tag 后 GitHub Actions（[.github/workflows/release.yml](.github/workflows/release.yml)）会自动创建对应的 GitHub Release，说明文字取自 CHANGELOG 对应版本段；若需要给历史 tag 补建或更新 Release，手动触发 `gh workflow run release.yml -f tag=v<version>`。
 
+GitHub 发版排除整个 `dist/workbuddy-expert/`。该目录由 Git 忽略，其中的专家 ZIP、构建清单和校验文件均不作为 GitHub Release 附件上传。专家 ZIP 的投递入口见 [WorkBuddy 发布指南](docs/workbuddy-publishing.md)。
+
 ## 红线约束（源自 PRD，任何改动不得突破；PRD 原文为本地文档不纳入版本库，决策摘要见 [docs/adr/](docs/adr/README.md)）
 
 - 例题答案必须按所用学科档案第 2 节定义的手段验证（`stem` 档案 = 真算复核），验证不了的明确标注 `⚠️ 需作者确认`，绝不假装已验证——档案能定义"用什么方式验证"，不能定义"是否需要验证"；

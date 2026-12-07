@@ -121,9 +121,7 @@ AI 很乐意一章一章罗列概念，像把百科词条装订成册：没有�
 
 ### WorkBuddy 专家包
 
-「教材写作专家」内置全部 5 个技能与学科档案，可直接下载版本附件。[专家 ZIP 与 SHA-256 校验文件](https://github.com/cabbage2000-lab/textbook-writer-skills/releases/tag/v0.8.0)
-
-从源码构建同一附件可运行以下命令。
+「教材写作专家」内置全部 5 个技能与学科档案。在仓库根目录运行以下命令即可在本地生成专家包和校验文件。
 
 ```bash
 python3 scripts/package_workbuddy_expert.py

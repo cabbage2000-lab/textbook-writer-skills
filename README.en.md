@@ -123,9 +123,7 @@ Three hosts are supported: Claude Code, Codex, and WorkBuddy.
 
 ### WorkBuddy expert package
 
-The **Textbook Writer** expert includes all five skills and subject profiles. [Download the expert ZIP and SHA-256 checksum](https://github.com/cabbage2000-lab/textbook-writer-skills/releases/tag/v0.8.0)
-
-Run `python3 scripts/package_workbuddy_expert.py` to build the same package from source.
+The **Textbook Writer** expert includes all five skills and subject profiles. Run `python3 scripts/package_workbuddy_expert.py` from the repository root to build the expert ZIP and its checksum locally.
 Upload `dist/workbuddy-expert/textbook-writer-expert-0.8.0.zip` through the WorkBuddy **Expert (Agent)** entry.
 See the [publishing guide](docs/workbuddy-publishing.md) for bilingual metadata, the avatar, checksums, and host acceptance checks.
 WorkBuddy platform submission and runtime verification are pending.
