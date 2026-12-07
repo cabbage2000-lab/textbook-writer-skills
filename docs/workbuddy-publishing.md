@@ -2,7 +2,7 @@
 
 规则核对日期：2026-11-05。参考 `paper-tutor-skills` 已有的单专家分发方式，
 本仓库生成一个「教材写作专家」，完整内置五个技能，不拆成五个独立上传包。
-构建只准备本地文件，不上传、不提审。版本从项目清单读取，当前为 **0.7.0**。
+构建只准备本地文件，不上传、不提审。版本从项目清单读取，当前为 **0.8.0**。
 
 ## 生成上传附件
 
@@ -16,7 +16,7 @@ python3 scripts/package_workbuddy_expert.py
 
 ```text
 dist/workbuddy-expert/
-├── textbook-writer-expert-0.7.0.zip
+├── textbook-writer-expert-0.8.0.zip
 ├── manifest.json
 └── SHA256SUMS.txt
 ```

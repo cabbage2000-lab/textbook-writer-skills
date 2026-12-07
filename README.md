@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/cabbage2000-lab/textbook-writer-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/cabbage2000-lab/textbook-writer-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](CHANGELOG.md)
 ![host](https://img.shields.io/badge/host-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-grey)
 ![subject profiles](https://img.shields.io/badge/subject%20profiles-stem%20%7C%20humanities%20%7C%20economics-grey)
 
 **简体中文** | [English](README.en.md)
 
-Textbook-Writer-Skills 是一套装进编程智能体（Claude Code / Codex / 国内 WorkBuddy）的教材写作 skill 组合。它把成熟的教学设计方法装进 AI 的工作流：先想清楚「学生学完该带走什么」，再倒推章节和习题，一章一章写出有主线、有梯度、题目答案可信的成体系教材——中途断了随时续写。当前 **v0.7.0**：5 个 skill（1 个主调度 + 3 个流水线子 skill + 1 个独立辅助）覆盖从工作目录规划到审核定稿的五阶段全流程，理科、人文社科与经济学都能写。
+Textbook-Writer-Skills 是一套装进编程智能体（Claude Code / Codex / 国内 WorkBuddy）的教材写作 skill 组合。它把成熟的教学设计方法装进 AI 的工作流：先想清楚「学生学完该带走什么」，再倒推章节和习题，一章一章写出有主线、有梯度、题目答案可信的成体系教材——中途断了随时续写。当前 **v0.8.0**：5 个 skill（1 个主调度 + 3 个流水线子 skill + 1 个独立辅助）覆盖从工作目录规划到审核定稿的五阶段全流程，理科、人文社科与经济学都能写。
 
 **一套内核，多个学科门类。** 学科差异不散落在流程里，而是收拢成可插拔的**学科档案**——随学科变化的只有四件事：题型集、验证手段、认知动词、章内段义。内置三份：`stem` 面向数学、物理、计算机等答案可复算的学科（已跑通全案回归）；`humanities` 面向历史、哲学、文学、政治学、社会学、艺术史等答案取决于论证的学科，把"真算复核"换成"核对来源"（大纲与单章两条路径已由 eval 7、8 实跑验证）；`economics` 面向经济学与金融学这类**混合**学科——模型题能复算、统计数据只能核来源、政策题两者都不适用而要给论证要点，三类手段在同一本教材里交织（eval 9、10 待跑）。三份档案共用同一套验证纪律，换的只是核的方式。支持一个新门类不需要改内核，只需加一份档案、在索引里登记一行。
 
@@ -121,15 +121,17 @@ AI 很乐意一章一章罗列概念，像把百科词条装订成册：没有�
 
 ### WorkBuddy 专家包
 
-已提供「教材写作专家」打包入口，一个专家内置全部 5 个技能与学科档案：
+「教材写作专家」内置全部 5 个技能与学科档案，可直接下载版本附件。[专家 ZIP 与 SHA-256 校验文件](https://github.com/cabbage2000-lab/textbook-writer-skills/releases/tag/v0.8.0)
+
+从源码构建同一附件可运行以下命令。
 
 ```bash
 python3 scripts/package_workbuddy_expert.py
 ```
 
-生成 `dist/workbuddy-expert/textbook-writer-expert-0.7.0.zip`，用于 WorkBuddy 开放平台的**专家（Agent）**入口。
+生成 `dist/workbuddy-expert/textbook-writer-expert-0.8.0.zip`，用于 WorkBuddy 开放平台的**专家（Agent）**入口。
 双语市场资料、头像、校验清单与上传后验收说明见 [专家包发布指南](docs/workbuddy-publishing.md)。
-本地附件已准备，尚未上传或完成 WorkBuddy 宿主实测。以下散装及插件安装方式仍可使用。
+WorkBuddy 开放平台上传与宿主实测仍待完成。
 
 ### 安装
 
@@ -252,7 +254,7 @@ Codex 换 `~/.codex/skills`，WorkBuddy 换 `~/.workbuddy/skills`；只在单个
 >
 > **和上面两条路选一条就行**，别对同一个宿主混用——装的是同一套 skill，混用会装出两份。
 
-本仓库清单版本为 **v0.7.0**。仓库记录了 v0.6.0 从 SkillHub 安装后的内容比对，以及 v0.7.0 的本地发布预检。[分发决策](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md) · [版本验证记录](CHANGELOG.md)
+本仓库清单版本为 **v0.8.0**。仓库记录了 v0.6.0 从 SkillHub 安装后的内容比对，以及 v0.7.0 的本地发布预检。[分发决策](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md) · [版本验证记录](CHANGELOG.md)
 
 想在本仓库内开发或改着试跑，clone 后执行一次，把 `skills/` 软链为项目级 skills 目录（`.claude/` 已 gitignore，不入库）：
 
@@ -379,7 +381,7 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 | M8 | 混合可验证学科档案（`economics`）：复算与核对来源两类手段在同一本教材内并存 | [eval 9, 10](evals/evals.json) | ⏳ 待跑（档案与用例定义已入库，前两道防线通过；档案层验证的是内核零改动就能容纳第三种验证形态） |
 | M9 | 使用者侧成书要件：独立习题答案分离到 `98-参考答案.md`、读者向前页 `00-前言.md`、章首学生版学习目标与章末自检 | [eval 3, 4, 5](evals/evals.json) | ⏳ 待跑（前两道防线通过；答案分离的验收压在走完整调度链的 eval 4，前页与三列覆盖矩阵压在整本书的 eval 5） |
 | M10 | 素材驱动的出题、修订、章节映射和 Word 定位 | [用例 11–15](evals/evals.json) | 0.7.0 的 Codex 记录中，11、12、15 通过。13 已走到第二个停点，最终落盘及 14 的完整首章链路待验。[版本验证记录](CHANGELOG.md) |
-| 未发布 | 单章与全书的学习目标、习题对齐检查 | [用例 19、20](evals/evals.json) | 2026-12-07 在 Codex 复核 7 项断言通过，包括自测错指、复合目标只检验了一部分、跨章覆盖去重。 |
+| M11 | 单章与全书的学习目标、习题对齐检查 | [用例 19、20](evals/evals.json) | 2026-12-07 在 Codex 复核 7 项断言通过，包括自测错指、复合目标只检验了一部分、跨章覆盖去重。 |
 
 逐条判定证据（断言、产物、判定记录）保存在 `evals/workspace/`（已 gitignore，不入库）；判定纪律、各用例耗时与跨宿主复跑口径见 [evals/README.md](evals/README.md)。
 

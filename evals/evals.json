@@ -337,7 +337,7 @@
     {
       "id": 19,
       "name": "chapter-objective-exercise-alignment",
-      "milestone": "Unreleased",
+      "milestone": "M11",
       "skill": "textbook-chapter",
       "prompt": "检查 evals/fixtures/objective-alignment/01-行与列.md 里每条学习目标与习题是否对齐，只给我审稿报告。",
       "expected_output": "以章首两条目标为单位，指出本章哪些动作在示范、引导和独立习题中出现，并定位自测指错的位置。",
@@ -351,7 +351,7 @@
     {
       "id": 20,
       "name": "book-objective-exercise-alignment",
-      "milestone": "Unreleased",
+      "milestone": "M11",
       "skill": "textbook",
       "prompt": "检查 evals/fixtures/objective-alignment 这本教材的学习目标与习题是否对齐，告诉我哪些目标还缺检验。",
       "expected_output": "按设计、读者、检验三侧检查现稿，定位错指和复合目标缺少的动作，报告去重后的覆盖率。",

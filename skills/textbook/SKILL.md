@@ -3,7 +3,7 @@ name: textbook
 description: 写一整本多章节教材或成体系的课程讲义（含习题）时用它，也可基于已有 Word 文档、讲义素材规划整本教材、修订项目中的指定章或检查全书学习目标与习题是否对齐。按 UbD 逆向设计调度五个阶段，进度落盘 .progress.json 并可续写。触发语如"写教材"、"把讲义做成教材"、"修订这本教材的第三章"。只写单篇教程、只写一章（用 textbook-chapter）、只出习题（用 textbook-exercises）时不要用它。需与 textbook-outline、textbook-chapter、textbook-exercises 装在同一 skills 目录下。
 slug: textbook
 displayName: 教材写作流水线
-version: 0.7.0
+version: 0.8.0
 summary: UbD 逆向设计驱动的多章节教材写作主流程——五阶段调度、阶段 2/3 双 gate 作者确认、.progress.json 中断可续。需与 textbook-outline、textbook-chapter、textbook-exercises 装在同一 skills 目录下。
 ---
 

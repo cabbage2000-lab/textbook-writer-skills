@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/cabbage2000-lab/textbook-writer-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/cabbage2000-lab/textbook-writer-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](CHANGELOG.md)
 ![host](https://img.shields.io/badge/host-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-grey)
 ![subject profiles](https://img.shields.io/badge/subject%20profiles-stem%20%7C%20humanities%20%7C%20economics-grey)
 
 [中文](README.md) | **English**
 
-Textbook-Writer-Skills is a skill suite for writing textbooks — for coding agents (Claude Code, Codex, WorkBuddy). It packs established instructional-design method into an AI workflow: first pin down what students should walk away with, then work backwards to chapters and exercises, then write chapter by chapter into a coherent textbook with a through-line, a cognitive gradient, and answers you can trust. Interrupt it anytime and pick up where you left off. Version **0.7.0** includes 5 skills (1 orchestrator + 3 pipeline sub-skills + 1 standalone helper) covering all five stages, from planning the working directory to the final review pass — for STEM, the humanities, and economics alike.
+Textbook-Writer-Skills is a skill suite for writing textbooks — for coding agents (Claude Code, Codex, WorkBuddy). It packs established instructional-design method into an AI workflow: first pin down what students should walk away with, then work backwards to chapters and exercises, then write chapter by chapter into a coherent textbook with a through-line, a cognitive gradient, and answers you can trust. Interrupt it anytime and pick up where you left off. Version **0.8.0** includes 5 skills (1 orchestrator + 3 pipeline sub-skills + 1 standalone helper) covering all five stages, from planning the working directory to the final review pass — for STEM, the humanities, and economics alike.
 
 **One core, many subject families.** Subject differences don't spread through the workflow; they're pinned into pluggable **subject profiles**, and only four things vary by subject: the question-type set, the verification method, the cognitive verbs, and what each in-chapter section is for. Three ship with the suite: `stem` targets subjects whose answers can be recomputed — mathematics, physics, computer science (full eval regression passed); `humanities` targets subjects whose answers rest on argument — history, philosophy, literature, political science, sociology, art history — swapping "recompute the answer" for "check the source" (both paths, outline and chapter, verified by real eval runs 7 and 8); `economics` targets **mixed** subjects — economics and finance, where model questions can be recomputed, statistics can only be checked against their source, and policy questions get argument points instead of either, all three interleaved in one book (evals 9 and 10 pending). All three share one verification discipline; only the method of checking changes. Supporting a new family takes one new profile file plus one line in the index — no core changes.
 
@@ -123,10 +123,12 @@ Three hosts are supported: Claude Code, Codex, and WorkBuddy.
 
 ### WorkBuddy expert package
 
-Run `python3 scripts/package_workbuddy_expert.py` to build a single **Textbook Writer** expert with all five skills and subject profiles.
-Upload `dist/workbuddy-expert/textbook-writer-expert-0.7.0.zip` through the WorkBuddy **Expert (Agent)** entry.
+The **Textbook Writer** expert includes all five skills and subject profiles. [Download the expert ZIP and SHA-256 checksum](https://github.com/cabbage2000-lab/textbook-writer-skills/releases/tag/v0.8.0)
+
+Run `python3 scripts/package_workbuddy_expert.py` to build the same package from source.
+Upload `dist/workbuddy-expert/textbook-writer-expert-0.8.0.zip` through the WorkBuddy **Expert (Agent)** entry.
 See the [publishing guide](docs/workbuddy-publishing.md) for bilingual metadata, the avatar, checksums, and host acceptance checks.
-The local package is ready; platform upload and WorkBuddy runtime verification have not been performed.
+WorkBuddy platform submission and runtime verification are pending.
 
 ### Installation
 
@@ -351,7 +353,7 @@ The foundation in that diagram, [handoff-contract.md](skills/textbook/references
 | M8 | Mixed-verifiability profile (`economics`): recomputation and source-checking coexisting inside one book | [eval 9, 10](evals/evals.json) | ⏳ Pending (profile and case definitions are in the repo, first two defense layers green; what it tests is that a third verification mode fits with zero core changes) |
 | M9 | Reader-facing book parts: independent-exercise answers split out into `98-参考答案.md`, a reader-facing front page `00-前言.md`, student-facing objectives opening each chapter and a self-check closing it | [eval 3, 4, 5](evals/evals.json) | ⏳ Pending (first two defense layers green; the answer split is judged by eval 4, which walks the full orchestration chain, and the front page plus the three-column coverage matrix by eval 5, which writes a whole book) |
 | M10 | Source-based exercises, revision, chapter mapping and Word locators | [Cases 11–15](evals/evals.json) | For 0.7.0, Codex passed 11, 12 and 15. Case 13 reached the second gate. Its final save and case 14’s complete first-chapter handoff await acceptance. [Version verification records](CHANGELOG.md) |
-| Unreleased | Chapter and book reviews of objective–exercise alignment | [Cases 19 and 20](evals/evals.json) | All seven assertions passed in Codex on 2026-12-07, including incorrect self-check references, partially assessed objectives and objectives revisited across chapters. |
+| M11 | Chapter and book reviews of objective–exercise alignment | [Cases 19 and 20](evals/evals.json) | All seven assertions passed in Codex on 2026-12-07, including incorrect self-check references, partially assessed objectives and objectives revisited across chapters. |
 
 Per-assertion evidence (assertions, artifacts, verdicts) lives in `evals/workspace/` (gitignored). Judging discipline, per-case runtimes, and the terms for re-running on another host are in [evals/README.md](evals/README.md).
 

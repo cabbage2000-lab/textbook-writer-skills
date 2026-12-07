@@ -3,7 +3,7 @@ name: textbook-outline
 description: 教材项目要做教学设计时用它，也能根据已有 Word 文档、讲义或课程材料规划教材：产出教学定位、UbD 预期结果五件套、章节树与例题 Bloom 梯度规划，写入 00-教材设计.md。触发语如"设计教材大纲"、"根据讲义规划教材"、"课程体系设计"。通常由 textbook 调度，也可单独运行。不负责写章节正文，也不负责生成习题。需与 textbook 系列其余 skill 装在同一 skills 目录下。
 slug: textbook-outline
 displayName: 教材写作·大纲设计
-version: 0.7.0
+version: 0.8.0
 summary: 教材的教学设计阶段——教学定位、UbD 预期结果五件套、章节树与例题 Bloom 梯度，产出 00-教材设计.md。textbook 流水线的阶段 1–3，需与 textbook 系列其余 skill 同级安装。
 ---
 

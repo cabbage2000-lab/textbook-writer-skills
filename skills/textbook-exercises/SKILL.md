@@ -3,7 +3,7 @@ name: textbook-exercises
 description: 生成带 Bloom 层级标注的成套习题时用它，可依据已有 Word 文档、教材、讲义或笔记出题：示范例题（完整解题过程）、引导练习（带提示）、独立习题（附参考答案）三类，答案按学科档案逐题验证。触发语如"根据这份讲义出题"、"给这一章生成例题"。通常由 textbook-chapter 调用，也可单独运行。不适用于档案没有验证手段的题型，也不负责组卷。需与 textbook 系列其余 skill 装在同一 skills 目录下。
 slug: textbook-exercises
 displayName: 教材写作·习题生成
-version: 0.7.0
+version: 0.8.0
 summary: 生成示范例题、引导练习、独立习题三类题并逐题验证答案（stem 学科档案下为真算复核），每题带 Bloom 层级标注。需与 textbook 系列其余 skill 同级安装。
 ---
 
