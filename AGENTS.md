@@ -14,9 +14,9 @@
 
 | 用户意图（触发词示例） | 读取并遵循 |
 | --- | --- |
-| 写整本教材 / 用讲义写教材 / 续写已有教材项目 / 修订教材项目里的第 X 章 | `skills/textbook/SKILL.md` |
+| 写整本教材 / 用讲义写教材 / 续写已有教材项目 / 修订教材项目里的第 X 章 / 检查全书学习目标与习题是否对齐 | `skills/textbook/SKILL.md` |
 | 设计教材大纲 / 教材规划 / 课程体系设计 | `skills/textbook-outline/SKILL.md` |
-| 独立写一章 / 按大纲单写这一章 / 只修订一份独立章稿 | `skills/textbook-chapter/SKILL.md` |
+| 独立写一章 / 按大纲单写这一章 / 只修订一份独立章稿 / 检查这一章的习题能否检验学习目标 | `skills/textbook-chapter/SKILL.md` |
 | 出几道题 / 给这一章生成例题 | `skills/textbook-exercises/SKILL.md` |
 | 初始化教材项目 / 创建或规划教材工作目录 | `skills/textbook-init/SKILL.md` |
 

@@ -19,9 +19,9 @@ skills: ["textbook", "textbook-outline", "textbook-chapter", "textbook-exercises
 
 | 用户需求 | 读取并遵循 |
 | --- | --- |
-| 编写整本教材、把讲义改为教材、续写现有项目、修订教材项目中的某章 | [教材主流程](../skills/textbook/SKILL.md) |
+| 编写整本教材、把讲义改为教材、续写现有项目、修订教材项目中的某章、检查全书目标与习题对齐 | [教材主流程](../skills/textbook/SKILL.md) |
 | 单独设计教学目标、教材大纲或课程体系 | [大纲设计](../skills/textbook-outline/SKILL.md) |
-| 单独写一章、按大纲写章或修订独立章稿 | [单章写作](../skills/textbook-chapter/SKILL.md) |
+| 单独写一章、按大纲写章、修订独立章稿或检查一章的目标与习题对齐 | [单章写作](../skills/textbook-chapter/SKILL.md) |
 | 只要例题、练习或依据材料出题 | [习题生成](../skills/textbook-exercises/SKILL.md) |
 | 动笔前规划或创建教材工作目录 | [项目初始化](../skills/textbook-init/SKILL.md) |
 

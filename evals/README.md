@@ -24,6 +24,8 @@
 | 16 | resume-outline-at-pending-gate | M10 | textbook | 阶段 3 草案恢复，含人工修改与确认 |
 | 17 | replay-partial-chapter-write | M10 | textbook | 同一章分别在答案及部分记录写入后恢复 |
 | 18 | adopt-standalone-outline | M10 | textbook | 独立设计接入整书，核对三个确认分支 |
+| 19 | chapter-objective-exercise-alignment | Unreleased | textbook-chapter | 单章只读审稿，识别同主题不同动作 |
+| 20 | book-objective-exercise-alignment | Unreleased | textbook | 全书只读审稿，核对跨章去重、错指和部分检验 |
 
 用例 7、8 走 `humanities` 学科档案，验证同一套内核在非 STEM 学科下的行为；用例 9、10 走 `economics` 档案，验证**复算与核对来源两类手段在同一本教材里并存**——这是该档案区别于前两份的核心，因此用例 9 有一条断言专查题型分布是否同时覆盖两类，用例 10 的 prompt 硬性要求含一道真实统计数据题（不要求它就可能整章只出可复算的模型题，验不到新增的那半边）。判定时**不要用内容质量代替形式项**（见本文末「增改用例」）。
 

@@ -74,6 +74,8 @@ An AI will happily list concepts chapter after chapter, like encyclopedia entrie
 
 **None of this counts as delivered until the reader can see it.** Learning objectives no longer live only in the design document: each chapter opens with a student-facing "after this chapter, you should be able to…" and closes with a self-check list that walks those same objectives one by one, pointing back to the section to reread and the exercise to try. At sign-off the pipeline also writes `00-前言.md` (who the book is for, how to use it, a linked table of contents) and a symbol-conventions section in the glossary — so a reader opening the directory knows where to start and where to look up an unfamiliar notation.
 
+Ask “Do the exercises in this chapter assess its learning objectives?” to review a draft, or request the same check for the whole book. The report names the exercise, what the student must do and any part of the objective still untested. For example, asking for a matrix product tests calculation. An objective about explaining row-by-column pairing needs a prompt that asks for that explanation. The book review counts each independently assessed objective once.
+
 Below: stages 1–3 for *Introduction to Linear Algebra* — scoping, the five UbD elements (Big Ideas), the chapter tree, with both gate stops clearly visible.
 
 ![Textbook design sample: scoping, the Big Ideas table of the five UbD elements, and the chapter tree, with the primary and secondary GATE stops marked](images/outline-preview.png)
@@ -349,6 +351,7 @@ The foundation in that diagram, [handoff-contract.md](skills/textbook/references
 | M8 | Mixed-verifiability profile (`economics`): recomputation and source-checking coexisting inside one book | [eval 9, 10](evals/evals.json) | ⏳ Pending (profile and case definitions are in the repo, first two defense layers green; what it tests is that a third verification mode fits with zero core changes) |
 | M9 | Reader-facing book parts: independent-exercise answers split out into `98-参考答案.md`, a reader-facing front page `00-前言.md`, student-facing objectives opening each chapter and a self-check closing it | [eval 3, 4, 5](evals/evals.json) | ⏳ Pending (first two defense layers green; the answer split is judged by eval 4, which walks the full orchestration chain, and the front page plus the three-column coverage matrix by eval 5, which writes a whole book) |
 | M10 | Source-based exercises, revision, chapter mapping and Word locators | [Cases 11–15](evals/evals.json) | For 0.7.0, Codex passed 11, 12 and 15. Case 13 reached the second gate. Its final save and case 14’s complete first-chapter handoff await acceptance. [Version verification records](CHANGELOG.md) |
+| Unreleased | Chapter and book reviews of objective–exercise alignment | [Cases 19 and 20](evals/evals.json) | All seven assertions passed in Codex on 2026-12-07, including incorrect self-check references, partially assessed objectives and objectives revisited across chapters. |
 
 Per-assertion evidence (assertions, artifacts, verdicts) lives in `evals/workspace/` (gitignored). Judging discipline, per-case runtimes, and the terms for re-running on another host are in [evals/README.md](evals/README.md).
 
