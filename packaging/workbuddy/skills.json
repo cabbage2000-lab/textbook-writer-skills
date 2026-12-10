@@ -23,5 +23,10 @@
     "display_name_en": "Textbook Workspace Setup",
     "description_zh": "动笔前规划并创建教材工作目录，按需准备 Git 和工作说明，输出主流程交接信息；不代替教学设计，也不创建进度状态。本专家包已内置所需配套技能。",
     "description_en": "Plan and create a textbook workspace, optionally prepare Git and workspace notes, and hand off to the writing workflow without starting instructional design or creating progress state. Companion skills are bundled."
+  },
+  "textbook-lesson-plan": {
+    "display_name_en": "Classroom Lesson Planning",
+    "description_zh": "根据教材章节或教师提供的讲义、笔记与错题独立备课，用 UbD 设计本课目标、达标证据、分时活动与反馈，并核验课堂题目。本专家包已内置所需配套技能。",
+    "description_en": "Plan one lesson from a textbook chapter or teacher materials using backward design, with observable goals, timed activities, assessment criteria, and verified classroom exercises."
   }
 }

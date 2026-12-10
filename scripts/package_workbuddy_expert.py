@@ -108,7 +108,7 @@ def validate_expert(plugin: dict, files: dict[str, bytes]) -> None:
     if ({path for path in files if path.endswith("/SKILL.md")} != expected
             or plugin.get("skills") != [f"./skills/{name}" for name in SKILLS]
             or agent.get("skills") != list(SKILLS)):
-        raise ValueError("Expected the five bundled skills in plugin and Agent")
+        raise ValueError("Expected the suite skills in plugin and Agent")
     for path in expected:
         header, _ = split_frontmatter(files[path].decode("utf-8"))
         for key in SKILL_FIELDS:
@@ -194,7 +194,7 @@ def main() -> None:
     result = build(args.output)
     print(f"{args.output / result['file']}: {result['bytes']} bytes, {result['files']} files")
     print(f"SHA256: {result['sha256']}")
-    print("One expert with five skills prepared locally; not uploaded.")
+    print(f"One expert with {len(SKILLS)} skills prepared locally; not uploaded.")
 
 
 if __name__ == "__main__":

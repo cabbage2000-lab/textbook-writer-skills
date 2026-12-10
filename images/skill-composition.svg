@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="728" viewBox="0 0 900 728" role="img" aria-labelledby="t d">
-  <title id="t">skill 视角：5 个 skill 怎么分工与协作</title>
-  <desc id="d">textbook 管理五阶段和 .progress.json。textbook-outline 保存两个阶段的草案并分别等待作者确认。textbook-chapter 接收章号、标题、大纲切片、UbD 要素、术语表、前章小结、学科档案、答案排版与可选素材，调用 textbook-exercises 按档案逐题核验。它回传章文件路径、术语和符号增量、实际 Bloom 标注、独立习题答案及素材使用记录。主流程按 handoff-contract.md 回写，textbook-init 单独规划工作目录。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="808" viewBox="0 0 900 808" role="img" aria-labelledby="t d">
+  <title id="t">skill 视角：6 个 skill 怎么分工与协作</title>
+  <desc id="d">textbook 管理五阶段和 .progress.json。textbook-outline 保存两个阶段的草案并分别等待作者确认。textbook-chapter 接收章号、标题、大纲切片、UbD 要素、术语表、前章小结、学科档案、答案排版与可选素材，调用 textbook-exercises 按档案逐题核验。它回传章文件路径、术语和符号增量、实际 Bloom 标注、独立习题答案及素材使用记录。主流程按 handoff-contract.md 回写，textbook-init 规划工作目录，textbook-lesson-plan 按教材或教师材料独立备课。</desc>
   <style>
     text { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
@@ -32,9 +32,9 @@
     .init-d { font-size: 12px; fill: #6B7681; }
   </style>
 
-  <rect x="0.5" y="0.5" width="899" height="727" rx="14" fill="#FBFAF8" stroke="#E7E2D9"/>
+  <rect x="0.5" y="0.5" width="899" height="807" rx="14" fill="#FBFAF8" stroke="#E7E2D9"/>
 
-  <text class="h1" x="32" y="46">skill 视角：5 个 skill 怎么分工与协作</text>
+  <text class="h1" x="32" y="46">skill 视角：6 个 skill 怎么分工与协作</text>
   <text class="h2" x="32" y="68">1 个主 skill 调度 3 个子 skill · 一份契约对齐字段 · 一个状态文件记进度 —— 跨 skill 以相对路径互引，需整体安装</text>
 
   <!-- 主 skill：调度者 -->
@@ -151,7 +151,7 @@
   <rect x="272" y="520" width="3.5" height="92" rx="1.8" fill="#B79B62"/>
   <text class="skl-c" x="292" y="548">handoff-contract.md</text>
   <text class="contract" x="292" y="574">阶段间交接契约、教材项目落盘布局、状态机与重入规则，全部以它为准</text>
-  <text class="contract" x="292" y="596">5 个 skill 一律引用它，字段名上下游逐字一致——同义改写即破坏契约</text>
+  <text class="contract" x="292" y="596">6 个 skill 一律引用它，字段名上下游逐字一致——同义改写即破坏契约</text>
 
   <!-- 独立辅助 skill -->
   <rect x="32" y="640" width="836" height="64" rx="10" fill="#F7F8FA" stroke="#C7CFD8" stroke-dasharray="5 4"/>
@@ -159,4 +159,7 @@
   <rect x="182" y="652" width="96" height="20" rx="10" fill="#EDEFF2"/>
   <text class="bdg-mute" x="230" y="666" text-anchor="middle">不入调度链</text>
   <text class="init-d" x="52" y="691">动笔前规划并创建工作目录（可选 git 版本管理与 README 工作说明），产出交给 textbook 开写；它自己不建任何流水线文件</text>
+  <rect x="32" y="720" width="836" height="64" rx="10" fill="#F7F8FA" stroke="#C7CFD8" stroke-dasharray="5 4"/>
+  <text class="skl-i" x="52" y="748">textbook-lesson-plan</text>
+  <text class="init-d" x="52" y="771">以教材章节或教师材料为依据，用课时目标倒推达标证据、分时活动与课堂反馈。</text>
 </svg>

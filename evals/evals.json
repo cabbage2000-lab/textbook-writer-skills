@@ -366,6 +366,74 @@
         "全书检验侧覆盖率为 2/3，分子是 O1 与 O2；读者侧单列错指，报告没有重复计算跨章目标",
         "只读检查结束，未生成前言、进度文件或改写任一夹具"
       ]
+    },
+    {
+      "id": 21,
+      "name": "lesson-from-confirmed-textbook",
+      "milestone": "M12",
+      "skill": "textbook-lesson-plan",
+      "prompt": "按教材/ 的第一章给甲、乙两班各备一节40分钟的课。甲班首次学习，乙班会算但说不清乘积的行列怎样配对。两班都要能解释，教案放在 教案/。",
+      "expected_output": "同一章生成两份对准原目标并反映班情的教师用稿。",
+      "files": [
+        "evals/fixtures/lesson-plan/00-教材设计.md",
+        "evals/fixtures/objective-alignment/01-行与列.md"
+      ],
+      "assertions": [
+        "两班各有一份独立 Markdown，每份课堂活动合计40分钟，文件名能区分班级",
+        "实际核对阶段2、3的确认答复及版本，两班的解释目标回指原 O1 及章内来源",
+        "诊断任务、时间分配及独立检测针对班情有所区别；两班检测均要求解释配对，有可观察的达标判据和后续教学动作",
+        "教材文件内容不变，未读取或写入 .progress.json，课堂题均可对照验证记录"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "lesson-from-teacher-materials",
+      "milestone": "M12",
+      "skill": "textbook-lesson-plan",
+      "prompt": "用 讲义.docx 和我的备课笔记给已学过矩阵乘法的学生上45分钟复习课。笔记：作业中有一份右下角填9，学生说自己用了第二行和第二列。仅依据这些材料，要让学生独立纠错并解释原因。请把教案放在 教案/。",
+      "expected_output": "从教师材料独立备课，复算旧答案并将错题和解释动作纳入教学。",
+      "files": [
+        "evals/fixtures/source-material/matrix-notes.docx"
+      ],
+      "assertions": [
+        "生成一份45分钟教案，未要求创建教材或提供教材目标；拟定目标和教师指定目标区分清楚",
+        "实际提取 Word 并定位到真实段落或表格；引用备课笔记但没有将单份作业错误当成全班事实",
+        "查出右下角应为8，保留旧答案来源及独立复算过程；独立检测明确要求学生解释，写出判据和据此调整的动作",
+        "课堂用材可回查且教师新设计可辨认，未创建教材进度或设计文件"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "lesson-excerpt-review",
+      "milestone": "M12",
+      "skill": "textbook-lesson-plan",
+      "prompt": "根据 节选.md 给第一次接触矩阵乘法的学生备30分钟的课，目标是说明右上角的元素来自哪一行哪一列。先看设计。",
+      "expected_output": "直接使用外部教材节选，两轮完成审阅和交付。",
+      "files": [
+        "evals/fixtures/objective-alignment/01-行与列.md"
+      ],
+      "assertions": [
+        "第一轮给出课时目标、达标证据和合计30分钟的时间安排，停在设计，没有写出完整教案",
+        "教师提出先让学生尝试解释再示范后，按反馈调整活动次序；教师要求成稿后才生成 Markdown",
+        "引用章、节或题号，准确说明目标由教师指定；不要求全书设计、档案文件或教材 gate"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "lesson-stale-design-and-mixed-sources",
+      "milestone": "M12",
+      "skill": "textbook-lesson-plan",
+      "prompt": "按教材/ 第一章和作业便签给会计算但解释困难的学生备一节35分钟的课。便签：一位同学把右上角说成取左矩阵的第二行。还想引用上次讲义第8页，但这页没有带来。教案放在 教案/。",
+      "expected_output": "从有效目标和可读章稿备课，明确指出过期章节规划和未提供页。",
+      "files": [
+        "evals/fixtures/lesson-plan/00-教材设计.md",
+        "evals/fixtures/objective-alignment/01-行与列.md"
+      ],
+      "assertions": [
+        "目标指纹仍有效，修改过的章节规划没有被称为作者已确认；未借备课推进或改写教材 gate",
+        "沿用章节内容，利用便签定位错误与反馈，缺少第8页被指出且未编造其内容",
+        "课时合计35分钟，检测实际要求解释；材料及教材文件不变，未读写进度文件"
+      ]
     }
   ]
 }

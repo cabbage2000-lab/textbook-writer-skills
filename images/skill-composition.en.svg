@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="728" viewBox="0 0 900 728" role="img" aria-labelledby="t d">
-  <title id="t">Skill’s-eye view: how the five skills divide the work</title>
-  <desc id="d">textbook manages the five stages and .progress.json. textbook-outline saves drafts and waits for two separate author approvals. textbook-chapter receives the chapter number, title, outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional excerpts. It calls textbook-exercises for per-question verification and returns the chapter file path, new terms and symbols, actual Bloom tags, independent exercise answers and source-use records. textbook applies handoff-contract.md. textbook-init prepares the workspace separately.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="808" viewBox="0 0 900 808" role="img" aria-labelledby="t d">
+  <title id="t">Skill’s-eye view: how the six skills divide the work</title>
+  <desc id="d">textbook manages the five stages and .progress.json. textbook-outline saves drafts and waits for two separate author approvals. textbook-chapter receives the chapter number, title, outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional excerpts. It calls textbook-exercises for per-question verification and returns the chapter file path, new terms and symbols, actual Bloom tags, independent exercise answers and source-use records. textbook applies handoff-contract.md. textbook-init prepares the workspace. textbook-lesson-plan creates classroom lesson plans from chapters or teacher materials.</desc>
   <style>
     text { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
@@ -32,9 +32,9 @@
     .init-d { font-size: 12px; fill: #6B7681; }
   </style>
 
-  <rect x="0.5" y="0.5" width="899" height="727" rx="14" fill="#FBFAF8" stroke="#E7E2D9"/>
+  <rect x="0.5" y="0.5" width="899" height="807" rx="14" fill="#FBFAF8" stroke="#E7E2D9"/>
 
-  <text class="h1" x="32" y="46">Skill’s-eye view: how the five skills divide the work</text>
+  <text class="h1" x="32" y="46">Skill’s-eye view: how the six skills divide the work</text>
   <text class="h2" x="32" y="68">One orchestrator, three sub-skills · one contract aligns the field names · one state file tracks progress</text>
 
   <!-- orchestrator -->
@@ -151,7 +151,7 @@
   <rect x="272" y="520" width="3.5" height="92" rx="1.8" fill="#B79B62"/>
   <text class="skl-c" x="292" y="548">handoff-contract.md</text>
   <text class="contract" x="292" y="574">Handoff contracts, on-disk layout, the state machine and its re-entry rules all live here</text>
-  <text class="contract" x="292" y="596">All five skills cite it; field names match word for word — a synonym breaks the contract</text>
+  <text class="contract" x="292" y="596">All six skills cite it; field names match word for word — a synonym breaks the contract</text>
 
   <!-- standalone helper skill -->
   <rect x="32" y="640" width="836" height="64" rx="10" fill="#F7F8FA" stroke="#C7CFD8" stroke-dasharray="5 4"/>
@@ -159,4 +159,7 @@
   <rect x="182" y="652" width="140" height="20" rx="10" fill="#EDEFF2"/>
   <text class="bdg-mute" x="252" y="666" text-anchor="middle">outside the pipeline</text>
   <text class="init-d" x="52" y="691">Plans and creates the working directory before you write (optional git, optional README guide), then hands off to textbook</text>
+  <rect x="32" y="720" width="836" height="64" rx="10" fill="#F7F8FA" stroke="#C7CFD8" stroke-dasharray="5 4"/>
+  <text class="skl-i" x="52" y="748">textbook-lesson-plan</text>
+  <text class="init-d" x="52" y="771">A chapter or teacher materials supply the content. Lesson goals guide assessment, timed activities and feedback.</text>
 </svg>

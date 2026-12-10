@@ -1,6 +1,6 @@
 {
   "name": "textbook-writer",
-  "description": "Design and write structured textbooks with backward design, author-approved learning goals and outlines, chapter-by-chapter drafting, and verified exercises.",
+  "description": "Design and write structured textbooks with backward design, author-approved learning goals and outlines, chapter-by-chapter drafting, verified exercises, and classroom lesson plans from textbooks or teacher materials.",
   "author": {"name": "cabbage2000-lab", "email": "wjlei6339@gmail.com"},
   "agents": ["./agents/textbook-writer.md"],
   "expertType": "agent",
@@ -8,8 +8,8 @@
   "displayName": {"zh": "教材写作专家", "en": "Textbook Writer"},
   "profession": {"zh": "教材编写与教学设计", "en": "Textbook Writing and Instructional Design"},
   "displayDescription": {
-    "zh": "面向教师与课程开发者，从教学目标倒推章节与习题，支持讲义改编、逐章写作和答案核验，保留作者确认。",
-    "en": "Helps teachers and course developers turn learning goals into structured textbooks, adapt existing materials, draft chapters, and verify exercises while preserving author approval."
+    "zh": "面向教师与课程开发者，按目标编写教材并核验习题，也可用教材章节、讲义或错题设计课堂教案。",
+    "en": "Helps teachers and course developers turn learning goals into structured textbooks, adapt existing materials, draft chapters, verify exercises, and plan individual lessons from a chapter or their own materials."
   },
   "avatar": "avatars/expert.png",
   "categoryId": "15-Education",
@@ -22,6 +22,6 @@
   "quickPrompts": [
     {"zh": "帮我编写一本教材，先确定读者、教学目标和章节规划，等我确认后再逐章写作", "en": "Help me write a textbook: establish the readers, learning goals, and chapter plan, then wait for my approval before drafting chapters"},
     {"zh": "根据我提供的 Word 讲义整理教材大纲，保留素材来源，并设计由浅入深的习题", "en": "Plan a textbook from my Word lecture notes, preserve source traceability, and design progressively challenging exercises"},
-    {"zh": "为这一章生成示范例题、引导练习和独立习题，逐题核验答案并标明无法验证的部分", "en": "Create worked examples, guided practice, and independent exercises for this chapter; verify every answer and flag anything that cannot be verified"}
+    {"zh": "用教材第三节和我提供的错题备一节40分钟的课，给出教学活动、独立检测和反馈", "en": "Plan a 40-minute lesson from section three and my students’ errors, including classroom activities, independent assessment, and feedback"}
   ]
 }

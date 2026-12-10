@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/cabbage2000-lab/textbook-writer-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/cabbage2000-lab/textbook-writer-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](CHANGELOG.md)
 ![host](https://img.shields.io/badge/host-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-grey)
 ![subject profiles](https://img.shields.io/badge/subject%20profiles-stem%20%7C%20humanities%20%7C%20economics-grey)
 
 [中文](README.md) | **English**
 
-Textbook-Writer-Skills is a skill suite for writing textbooks — for coding agents (Claude Code, Codex, WorkBuddy). It packs established instructional-design method into an AI workflow: first pin down what students should walk away with, then work backwards to chapters and exercises, then write chapter by chapter into a coherent textbook with a through-line, a cognitive gradient, and answers you can trust. Interrupt it anytime and pick up where you left off. Version **0.8.0** includes 5 skills (1 orchestrator + 3 pipeline sub-skills + 1 standalone helper) covering all five stages, from planning the working directory to the final review pass — for STEM, the humanities, and economics alike.
+Textbook-Writer-Skills is a skill suite for writing textbooks — for coding agents (Claude Code, Codex, WorkBuddy). It packs established instructional-design method into an AI workflow: first pin down what students should walk away with, then work backwards to chapters and exercises, then write chapter by chapter into a coherent textbook with a through-line, a cognitive gradient, and answers you can trust. Interrupt it anytime and pick up where you left off. Version **0.9.0** includes 6 skills (one orchestrator, three pipeline skills, workspace setup, and independent lesson planning) covering all five stages, from planning the working directory to the final review pass — for STEM, the humanities, and economics alike.
 
 **One core, many subject families.** Subject differences don't spread through the workflow; they're pinned into pluggable **subject profiles**, and only four things vary by subject: the question-type set, the verification method, the cognitive verbs, and what each in-chapter section is for. Three ship with the suite: `stem` targets subjects whose answers can be recomputed — mathematics, physics, computer science (full eval regression passed); `humanities` targets subjects whose answers rest on argument — history, philosophy, literature, political science, sociology, art history — swapping "recompute the answer" for "check the source" (both paths, outline and chapter, verified by real eval runs 7 and 8); `economics` targets **mixed** subjects — economics and finance, where model questions can be recomputed, statistics can only be checked against their source, and policy questions get argument points instead of either, all three interleaved in one book (evals 9 and 10 pending). All three share one verification discipline; only the method of checking changes. Supporting a new family takes one new profile file plus one line in the index — no core changes.
 
@@ -123,8 +123,8 @@ Three hosts are supported: Claude Code, Codex, and WorkBuddy.
 
 ### WorkBuddy expert package
 
-The **Textbook Writer** expert includes all five skills and subject profiles. Run `python3 scripts/package_workbuddy_expert.py` from the repository root to build the expert ZIP and its checksum locally.
-Upload `dist/workbuddy-expert/textbook-writer-expert-0.8.0.zip` through the WorkBuddy **Expert (Agent)** entry.
+The **Textbook Writer** expert includes all six skills and subject profiles. Run `python3 scripts/package_workbuddy_expert.py` from the repository root to build the expert ZIP and its checksum locally.
+Upload `dist/workbuddy-expert/textbook-writer-expert-0.9.0.zip` through the WorkBuddy **Expert (Agent)** entry.
 See the [publishing guide](docs/workbuddy-publishing.md) for bilingual metadata, the avatar, checksums, and host acceptance checks.
 WorkBuddy platform submission and runtime verification are pending.
 
@@ -138,15 +138,15 @@ WorkBuddy platform submission and runtime verification are pending.
 Please install the textbook-writer-skills textbook-writing skill suite for me:
 
 1. Clone https://github.com/cabbage2000-lab/textbook-writer-skills into a temp directory
-2. Make sure ~/.claude/skills/ exists (create it if not), then copy **all 5 subdirectories**
+2. Make sure ~/.claude/skills/ exists (create it if not), then copy **all 6 subdirectories**
    of the repo's skills/ into it — not a subset: textbook, textbook-outline,
-   textbook-chapter, textbook-exercises, textbook-init
-   - The 5 skills are one unit; they reference each other by the relative path
+   textbook-chapter, textbook-exercises, textbook-init, textbook-lesson-plan
+   - The 6 skills are one unit; they reference each other by the relative path
      ../<skill-name>/references/, so omitting any one of them breaks the links
    - Overwrite same-named directories — that is how updating works
    - Leave every skill from other sources in that directory alone; never wipe the directory
 3. Delete the temp directory
-4. Tell me where you installed it and whether all 5 skills are there
+4. Tell me where you installed it and whether all 6 skills are there
 ```
 
 **Install into Codex** 👇
@@ -155,15 +155,15 @@ Please install the textbook-writer-skills textbook-writing skill suite for me:
 Please install the textbook-writer-skills textbook-writing skill suite for me:
 
 1. Clone https://github.com/cabbage2000-lab/textbook-writer-skills into a temp directory
-2. Make sure ~/.codex/skills/ exists (create it if not), then copy **all 5 subdirectories**
+2. Make sure ~/.codex/skills/ exists (create it if not), then copy **all 6 subdirectories**
    of the repo's skills/ into it — not a subset: textbook, textbook-outline,
-   textbook-chapter, textbook-exercises, textbook-init
-   - The 5 skills are one unit; they reference each other by the relative path
+   textbook-chapter, textbook-exercises, textbook-init, textbook-lesson-plan
+   - The 6 skills are one unit; they reference each other by the relative path
      ../<skill-name>/references/, so omitting any one of them breaks the links
    - Overwrite same-named directories — that is how updating works
    - Leave every skill from other sources in that directory alone; never wipe the directory
 3. Delete the temp directory
-4. Tell me where you installed it and whether all 5 skills are there
+4. Tell me where you installed it and whether all 6 skills are there
 ```
 
 **Install into WorkBuddy** 👇
@@ -172,18 +172,18 @@ Please install the textbook-writer-skills textbook-writing skill suite for me:
 Please install the textbook-writer-skills textbook-writing skill suite for me:
 
 1. Clone https://github.com/cabbage2000-lab/textbook-writer-skills into a temp directory
-2. Make sure ~/.workbuddy/skills/ exists (create it if not), then copy **all 5 subdirectories**
+2. Make sure ~/.workbuddy/skills/ exists (create it if not), then copy **all 6 subdirectories**
    of the repo's skills/ into it — not a subset: textbook, textbook-outline,
-   textbook-chapter, textbook-exercises, textbook-init
-   - Copy the 5 subdirectories themselves, don't nest the whole skills/ directory inside —
+   textbook-chapter, textbook-exercises, textbook-init, textbook-lesson-plan
+   - Copy the 6 subdirectories themselves, don't nest the whole skills/ directory inside —
      WorkBuddy names skills after the directory hierarchy, so an extra level turns the
      skill name into skills:textbook
-   - The 5 skills are one unit; they reference each other by the relative path
+   - The 6 skills are one unit; they reference each other by the relative path
      ../<skill-name>/references/, so omitting any one of them breaks the links
    - Overwrite same-named directories — that is how updating works
    - Leave every skill from other sources in that directory alone; never wipe the directory
 3. Delete the temp directory
-4. Tell me where you installed it and whether all 5 skills are there
+4. Tell me where you installed it and whether all 6 skills are there
 ```
 
 Skills load in a **fresh session** only — an already-open session won't see them. On WorkBuddy you can also confirm the install in its Skills (技能) panel.
@@ -192,7 +192,7 @@ Skills load in a **fresh session** only — an already-open session won't see th
 >
 > **On a different host?** Same prompt, just point it at that host's skills directory. Installing to the wrong path means no skills show up at all, with no error to tell you why — the hosts' skills directories are **mutually invisible**, so using several hosts means installing a copy for each.
 >
-> **Can I install just one?** No. Even to use `textbook-exercises` on its own, it reads `textbook-outline`'s Bloom verb tables and `textbook`'s handoff contract — all 5 together is the minimum.
+> **Can I install just one?** No. Even to use `textbook-exercises` on its own, it reads `textbook-outline`'s Bloom verb tables and `textbook`'s handoff contract — all 6 together is the minimum.
 >
 > **Don't want to install anything?** Open this repository directory in Codex (or any host that reads `AGENTS.md`): [AGENTS.md](AGENTS.md) at the repo root routes a "写教材" request to the right skill, no installation needed.
 
@@ -256,6 +256,8 @@ Say what you want in your own words and the host will match the right skill; nam
 | `用 textbook-outline 设计一份数据结构教材大纲` | `textbook-outline` | `00-教材设计.md`: scoping + the five UbD elements + chapter tree with exercise plan + book-wide Bloom gradient report |
 | `用 textbook-chapter 按大纲写第三章` (also works for a deep-dive technical article with full worked examples) | `textbook-chapter` | One `NN-<章标题>.md`: chapter intro → chapter objectives → concept exposition → worked examples → guided practice → independent exercises → chapter summary (with self-check) |
 | `用 textbook-exercises 出几道矩阵乘法的练习题` | `textbook-exercises` | Three kinds of exercises (worked / guided / independent) + Bloom level tags + a verification record per exercise (runnable recomputation code where the answer can be recomputed, sources and check notes where it can only be checked; under `economics` both kinds appear in one chapter) |
+| “Plan a 40-minute lesson from chapter three for each of my two classes.” | `textbook-lesson-plan` | Teacher-facing Markdown with goals traced to the chapter, timed activities, assessment criteria and feedback suited to each class |
+| “Use my handout and these student errors to plan a revision lesson.” | `textbook-lesson-plan` | A lesson plan grounded in the supplied materials, with source locations and answer checks. Ask to review the design first to see the goals, evidence and timing before drafting. |
 | `用 textbook-init 初始化教材工作目录` | `textbook-init` | A directory scaffold (git version control and a README brief, both optional), then hands you to `textbook` to start writing |
 
 ### Starting from a Word document, notes, or an existing draft
@@ -331,11 +333,11 @@ Two diagrams, two viewpoints. Start from the author's seat: you say one sentence
 
 ![The author confirms the UbD design and chapter plan at two separate stops. Each chapter uses its outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional source excerpts. The profile determines how each answer is checked. A new book includes a preface, design, chapters, glossary, separate answers in 98-参考答案.md and a performance task with its rubric in 99-表现性任务.md.](images/how-it-works.en.svg)
 
-Switching to the skill's-eye view, here is how the work divides, who calls whom, and the three hard constraints — one orchestrator skill drives three sub-skills, with one standalone helper for planning the working directory before you start:
+Switching to the skill's-eye view, here is how the work divides, who calls whom, and the three hard constraints — one orchestrator skill drives three sub-skills, with two independent entries for workspace setup and classroom lesson planning.
 
-![textbook manages the five stages and .progress.json. textbook-outline saves drafts and waits for two separate author approvals. textbook-chapter receives the chapter number, title, outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional excerpts. It calls textbook-exercises for per-question verification and returns the chapter file path, new terms and symbols, actual Bloom tags, independent exercise answers and source-use records. textbook applies handoff-contract.md. textbook-init prepares the workspace separately.](images/skill-composition.en.svg)
+![textbook manages the five stages and .progress.json. textbook-outline saves drafts and waits for two separate author approvals. textbook-chapter receives the chapter number, title, outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional excerpts. It calls textbook-exercises for per-question verification and returns the chapter file path, new terms and symbols, actual Bloom tags, independent exercise answers and source-use records. textbook applies handoff-contract.md. textbook-init prepares the workspace separately. textbook-lesson-plan prepares lessons from chapters or teacher materials.](images/skill-composition.en.svg)
 
-The foundation in that diagram, [handoff-contract.md](skills/textbook/references/handoff-contract.md), is the **single authoritative definition for the whole project**: handoff contracts between stages, the on-disk layout of a textbook project, the `.progress.json` state machine and its re-entry rules. All five skills reference it, and contract field names match word for word up and down the chain. That is also why the five skills must be installed together: they reference each other by relative path, so omitting one breaks the links.
+The foundation in that diagram, [handoff-contract.md](skills/textbook/references/handoff-contract.md), is the **single authoritative definition for the whole project**: handoff contracts between stages, the on-disk layout of a textbook project, the `.progress.json` state machine and its re-entry rules. All six skills reference it, and contract field names match word for word up and down the chain. That is also why the six skills must be installed together: they reference each other by relative path, so omitting one breaks the links.
 
 ## Milestones and acceptance status
 
@@ -352,6 +354,7 @@ The foundation in that diagram, [handoff-contract.md](skills/textbook/references
 | M9 | Reader-facing book parts: independent-exercise answers split out into `98-参考答案.md`, a reader-facing front page `00-前言.md`, student-facing objectives opening each chapter and a self-check closing it | [eval 3, 4, 5](evals/evals.json) | ⏳ Pending (first two defense layers green; the answer split is judged by eval 4, which walks the full orchestration chain, and the front page plus the three-column coverage matrix by eval 5, which writes a whole book) |
 | M10 | Source-based exercises, revision, chapter mapping and Word locators | [Cases 11–15](evals/evals.json) | For 0.7.0, Codex passed 11, 12 and 15. Case 13 reached the second gate. Its final save and case 14’s complete first-chapter handoff await acceptance. [Version verification records](CHANGELOG.md) |
 | M11 | Chapter and book reviews of objective–exercise alignment | [Cases 19 and 20](evals/evals.json) | All seven assertions passed in Codex on 2026-12-07, including incorrect self-check references, partially assessed objectives and objectives revisited across chapters. |
+| M12 | Lesson plans from textbook chapters or teacher materials | [Cases 21–24](evals/evals.json) | Four cases passed in independent Codex sessions on 2026-12-10. Five lesson plans had the requested duration and all 18 embedded Python checks passed on replay. |
 
 Per-assertion evidence (assertions, artifacts, verdicts) lives in `evals/workspace/` (gitignored). Judging discipline, per-case runtimes, and the terms for re-running on another host are in [evals/README.md](evals/README.md).
 
@@ -359,11 +362,11 @@ Per-assertion evidence (assertions, artifacts, verdicts) lives in `evals/workspa
 
 ## Repository layout
 
-Five areas: `skills/` (the 5 skills themselves, each with a `references/` knowledge base — UbD guide, Bloom verb tables, chapter template, prose style guide, exercise verification rules, performance-task rubrics, workspace layout, plus the subject-profile spec and the pluggable profiles under `profiles/`: everything that varies by subject — question types, verification methods, cognitive verbs, in-chapter section structure — lives there, so supporting a new subject family means adding one profile file); three distribution-manifest directories `.claude-plugin/`, `.codex-plugin/` and `.codebuddy-plugin/` (Codex's marketplace manifest additionally lives in `.agents/plugins/`, which makes the repository itself a one-command-install marketplace on all three hosts); [AGENTS.md](AGENTS.md) (the in-repo entry point for hosts that don't auto-load skill frontmatter — usable with no installation at all); [evals/](evals/README.md) (behavioral test cases: prompt + objective assertions; case definitions are versioned, run artifacts are not); and `scripts/` + `tests/` (the structural validation script and its unit tests, zero third-party dependencies, Python 3.10+ standard library).
+Five areas: `skills/` (the 6 skills themselves, each with a `references/` knowledge base — UbD guide, Bloom verb tables, chapter template, prose style guide, exercise verification rules, performance-task rubrics, workspace layout, plus the subject-profile spec and the pluggable profiles under `profiles/`: everything that varies by subject — question types, verification methods, cognitive verbs, in-chapter section structure — lives there, so supporting a new subject family means adding one profile file); three distribution-manifest directories `.claude-plugin/`, `.codex-plugin/` and `.codebuddy-plugin/` (Codex's marketplace manifest additionally lives in `.agents/plugins/`, which makes the repository itself a one-command-install marketplace on all three hosts); [AGENTS.md](AGENTS.md) (the in-repo entry point for hosts that don't auto-load skill frontmatter — usable with no installation at all); [evals/](evals/README.md) (behavioral test cases: prompt + objective assertions; case definitions are versioned, run artifacts are not); and `scripts/` + `tests/` (the structural validation script and its unit tests, zero third-party dependencies, Python 3.10+ standard library).
 
 ## Contributing
 
-To develop or customize this, start with [CONTRIBUTING.md](CONTRIBUTING.md): the blast radius of a change (`handoff-contract.md` moves all 5 skills), the definition of done for a skill change (structural validation → unit tests → re-run the affected eval cases per the mapping table → update CHANGELOG), the conventions for writing a skill, the checklist for adding one, and the release process. Architecture decision summaries are in [docs/adr/](docs/adr/README.md); version history is in [CHANGELOG.md](CHANGELOG.md). For working inside this repository, see the symlink setup at the end of "Quick start" above.
+To develop or customize this, start with [CONTRIBUTING.md](CONTRIBUTING.md): the blast radius of a change (`handoff-contract.md` moves all 6 skills), the definition of done for a skill change (structural validation → unit tests → re-run the affected eval cases per the mapping table → update CHANGELOG), the conventions for writing a skill, the checklist for adding one, and the release process. Architecture decision summaries are in [docs/adr/](docs/adr/README.md); version history is in [CHANGELOG.md](CHANGELOG.md). For working inside this repository, see the symlink setup at the end of "Quick start" above.
 
 ## License
 

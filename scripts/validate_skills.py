@@ -34,7 +34,7 @@ plugin 清单检查（validate_manifests）：三个宿主各要一套清单，�
 12. 三个 .*-plugin/ 目录只放清单文件——skills/ 必须在仓库根（plugin 根），
     塞进清单目录会导致一个 skill 都加载不到
 13. 学科档案规格文件与至少一份档案存在（缺了它们，四个可变点就会重新弥散回各 skill）
-16. 仓库模式下，五个预定技能入口及 Word 提取脚本齐全
+16. 仓库模式下，预定技能入口及 Word 提取脚本齐全
 
 用法：python3 scripts/validate_skills.py [skills_root]
 """
@@ -61,7 +61,10 @@ ALLOWED_FRONTMATTER_KEYS = {
     "compatibility", "metadata",
     "slug", "displayName", "summary",
 }
-SUITE_SKILLS = ("textbook", "textbook-outline", "textbook-chapter", "textbook-exercises", "textbook-init")
+SUITE_SKILLS = (
+    "textbook", "textbook-outline", "textbook-chapter", "textbook-exercises", "textbook-init",
+    "textbook-lesson-plan",
+)
 WORD_EXTRACTOR = "skills/textbook/references/extract_docx.py"
 FENCED_BLOCK = re.compile(
     r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL
@@ -365,12 +368,12 @@ def validate_manifests(repo_root: Path) -> list[str]:
 
 
 def validate_skill_versions(repo_root: Path, plugin: dict) -> list[str]:
-    """SkillHub 把版本号读在每个 SKILL.md 里，等于版本真相多了 5 个副本。
+    """检查每个技能的 SkillHub 版本与插件版本一致。
 
     SkillHub 的 `skillhub publish` 以 SKILL.md frontmatter 的 version 为准（缺失
     直接拒绝发布），而其余三个宿主读清单里的 version。同一次发版若只升了清单、
     漏升某个 SKILL.md，SkillHub 上那个 skill 就会停在旧版本号且无人报错——
-    本函数把这 5 处钉在 plugin.json 的 version 上，让漏升变成校验失败。
+    本函数逐一对照 plugin.json 的 version，让漏升变成校验失败。
     """
     errors: list[str] = []
     expected = plugin.get("version")
@@ -388,7 +391,7 @@ def validate_skill_versions(repo_root: Path, plugin: dict) -> list[str]:
         if actual != expected:
             errors.append(
                 f"{skill_dir.name}/SKILL.md: version='{actual}' 与 plugin.json 的 "
-                f"'{expected}' 不一致（发版时六份清单与 5 个 SKILL.md 需一起升版）"
+                f"'{expected}' 不一致（发版时各宿主版本字段与所有 SKILL.md 需一起升版）"
             )
     return errors
 

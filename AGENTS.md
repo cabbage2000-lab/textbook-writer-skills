@@ -2,11 +2,11 @@
 
 本文件是 Codex CLI 及其他读取 `AGENTS.md` 的宿主在本仓库中的项目级指令入口，作用与 `CLAUDE.md` 面向 Claude Code 平行——`CLAUDE.md` 面向"改 skill 时的工程约束"，本文件面向"如何在本仓库启动并运行这套 skill"。
 
-它是**未安装时的兜底路径**：已按 README「快速开始」装了插件（`codex plugin add textbook-writer@textbook-writer-skills`）或把 `skills/` 复制进宿主 skills 目录的，宿主会自行加载 5 个 skill，不必依赖本文件的路由表；在本仓库目录里直接开干、什么都没装时，按本文件走同样成立。
+它是**未安装时的兜底路径**：已按 README「快速开始」装了插件（`codex plugin add textbook-writer@textbook-writer-skills`）或把 `skills/` 复制进宿主 skills 目录的，宿主会自行加载 6 个 skill，不必依赖本文件的路由表；在本仓库目录里直接开干、什么都没装时，按本文件走同样成立。
 
 ## 这是什么
 
-本仓库是一套以 UbD 逆向设计为内核的教材写作 skill 组合（学科无关内核 + 可插拔学科档案，内置 `stem`、`humanities`、`economics` 三份）：1 个主 skill（`textbook`）编排 3 个子 skill，驱动"教学定位 → UbD 预期结果 gate → 章节树 gate → 逐章写作 → 审核定稿"五阶段流程；另有 1 个独立辅助 skill（`textbook-init`）负责动笔前的工作目录规划，不入调度链。5 个 skill 是一个整体组合，跨 skill 以相对路径互相引用，需整体使用，不得只启用其中一个而忽略其余。
+本仓库是一套以 UbD 逆向设计为内核的教材写作 skill 组合（学科无关内核 + 可插拔学科档案，内置 `stem`、`humanities`、`economics` 三份）：1 个主 skill（`textbook`）编排 3 个子 skill，驱动"教学定位 → UbD 预期结果 gate → 章节树 gate → 逐章写作 → 审核定稿"五阶段流程；两个独立入口分别规划工作目录（`textbook-init`）和从教材或教师材料编写课时教案（`textbook-lesson-plan`）。6 个 skill 是一个整体组合，跨 skill 以相对路径互相引用，需整体使用，不得只启用其中一个而忽略其余。
 
 ## 触发路由：用户想做什么，就读哪个 SKILL.md
 
@@ -18,6 +18,7 @@
 | 设计教材大纲 / 教材规划 / 课程体系设计 | `skills/textbook-outline/SKILL.md` |
 | 独立写一章 / 按大纲单写这一章 / 只修订一份独立章稿 / 检查这一章的习题能否检验学习目标 | `skills/textbook-chapter/SKILL.md` |
 | 出几道题 / 给这一章生成例题 | `skills/textbook-exercises/SKILL.md` |
+| 根据教材章节备课 / 用教师讲义、笔记或错题独立写教案 / 结合教材和作业备课 | `skills/textbook-lesson-plan/SKILL.md` |
 | 初始化教材项目 / 创建或规划教材工作目录 | `skills/textbook-init/SKILL.md` |
 
 ## 跨 skill 调用桥接
@@ -38,16 +39,16 @@
 
 ### 先区分分发入口
 
-- 本套件采用**一个专家内置五个技能**，上传到开放平台的**专家（Agent）**入口，`expertType: "agent"`。独立技能 ZIP、专家 ZIP、专家团不是同一种上传资产；不要将五个独立技能包当作专家包提交。
+- 本套件采用**一个专家内置六个技能**，上传到开放平台的**专家（Agent）**入口，`expertType: "agent"`。独立技能 ZIP、专家 ZIP、专家团不是同一种上传资产；不要将六个独立技能包当作专家包提交。
 - 仓库原有 `.codebuddy-plugin/` 是插件市场安装清单；开放平台专家包另由 `packaging/workbuddy/` 与打包脚本生成。不要为了补专家字段而改坏三宿主清单一致性，也不要把 SkillHub 的字段要求直接当成 WorkBuddy 上传规范。
-- 本项目五个技能有跨目录引用，必须完整同级打包。参考项目的结构可借鉴，名称、文案、依赖和许可需按当前项目填写；本项目沿用 MIT，不照抄论文项目的非商业许可。
+- 本项目六个技能有跨目录引用，必须完整同级打包。参考项目的结构可借鉴，名称、文案、依赖和许可需按当前项目填写；本项目沿用 MIT，不照抄论文项目的非商业许可。
 
 ### 元数据与资源中容易遗漏的项
 
 | 检查项 | 执行约定 |
 | --- | --- |
 | 专家标识与 Agent | `plugin` 与 `name` 一致；`agentName` 对应 `agents/<agentName>.md` 及其 frontmatter `name`；单专家不加 `teamInfo` |
-| 两处技能声明 | `plugin.json.skills` 写目录路径，如 `./skills/textbook`；Agent frontmatter 的 `skills` 写名称，如 `textbook`，不是路径；两处与包内五个入口一致 |
+| 两处技能声明 | `plugin.json.skills` 写目录路径，如 `./skills/textbook`；Agent frontmatter 的 `skills` 写名称，如 `textbook`，不是路径；两处与包内六个入口一致 |
 | 双语市场资料 | `displayName`、`profession`、`displayDescription`、`defaultInitPrompt` 均有 `zh`/`en`；中文展示简介 40–50 字；标签与快捷提示各 3 条；默认提示与第一条快捷提示一致 |
 | 作者、版本与分类 | 作者含真实姓名或组织名及联系邮箱；本包沿用参考项目已公开联系信息。版本、许可、主页从项目清单生成；本项目分类为 `15-Education`，其他项目按实际领域选择 |
 | 包内技能字段 | 保留 `name`、`description`、`version`，在生成包中补齐 `display_name`、`display_name_en`、`description_zh`、`description_en`、`author`；不要把这些字段反写原技能以迁就上传 |
@@ -61,7 +62,7 @@
 - 专家源资料维护在 [packaging/workbuddy/](packaging/workbuddy/)，构建入口为 [scripts/package_workbuddy_expert.py](scripts/package_workbuddy_expert.py)。技能正文、交接契约和其他资源保持原内容，相对路径保留；专家只增加路由与宿主适配，不绕过双 gate、逐题验证或主流程独占状态规则。
 - 安装目录和用户教材工作目录是两回事。相对资源按所在文件解析，脚本先定位绝对路径，教材产物写入用户项目。没有 Skill/结构化提问工具时沿用本仓库已有降级路径。
 - 打包脚本只收录 Git 已跟踪的 `skills/` 资源，读取当前工作区内容；新资源需先纳入版本管理，否则可能漏包。专家资料按明确列表加入，缓存、私有配置、测试输出不进入 ZIP。`source_commit` 不代表工作区内容已提交，结合 manifest 的工作区标记与逐文件哈希追溯。
-- 验证实际 ZIP：五个技能和所有引用资源齐全、许可正确、原正文未改变、解压后路径可用；在独立用户目录实际运行 Word 提取脚本。仅检查源目录存在或脚本 `--help` 成功不能替代运行验证。
+- 验证实际 ZIP：六个技能和所有引用资源齐全、许可正确、原正文未改变、解压后路径可用；在独立用户目录实际运行 Word 提取脚本。仅检查源目录存在或脚本 `--help` 成功不能替代运行验证。
 - 本次测试发现，链接校验只匹配 `references/` 会漏掉档案索引中的 `profiles/economics.md`；已补上 `profiles/` 检查及缺文件反例。以后新增资源路径类型时检查是否也被覆盖。
 - 源码技能和 WorkBuddy 生成包的 frontmatter 白名单不同：源码用原结构校验器，生成包用平台字段及 ZIP 集成测试；不要因通用校验器不认识市场字段就删掉必填项。
 

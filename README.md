@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/cabbage2000-lab/textbook-writer-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/cabbage2000-lab/textbook-writer-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](CHANGELOG.md)
 ![host](https://img.shields.io/badge/host-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-grey)
 ![subject profiles](https://img.shields.io/badge/subject%20profiles-stem%20%7C%20humanities%20%7C%20economics-grey)
 
 **简体中文** | [English](README.en.md)
 
-Textbook-Writer-Skills 是一套装进编程智能体（Claude Code / Codex / 国内 WorkBuddy）的教材写作 skill 组合。它把成熟的教学设计方法装进 AI 的工作流：先想清楚「学生学完该带走什么」，再倒推章节和习题，一章一章写出有主线、有梯度、题目答案可信的成体系教材——中途断了随时续写。当前 **v0.8.0**：5 个 skill（1 个主调度 + 3 个流水线子 skill + 1 个独立辅助）覆盖从工作目录规划到审核定稿的五阶段全流程，理科、人文社科与经济学都能写。
+Textbook-Writer-Skills 是一套装进编程智能体（Claude Code / Codex / 国内 WorkBuddy）的教材写作 skill 组合。它把成熟的教学设计方法装进 AI 的工作流：先想清楚「学生学完该带走什么」，再倒推章节和习题，一章一章写出有主线、有梯度、题目答案可信的成体系教材——中途断了随时续写。当前 **v0.9.0**：6 个 skill，包括教材主流程、3 个子技能、工作目录初始化与独立教案编写。教师可直接按教材章节备课，也可用讲义、错题和笔记独立备一节课，理科、人文社科与经济学都能写。
 
 **一套内核，多个学科门类。** 学科差异不散落在流程里，而是收拢成可插拔的**学科档案**——随学科变化的只有四件事：题型集、验证手段、认知动词、章内段义。内置三份：`stem` 面向数学、物理、计算机等答案可复算的学科（已跑通全案回归）；`humanities` 面向历史、哲学、文学、政治学、社会学、艺术史等答案取决于论证的学科，把"真算复核"换成"核对来源"（大纲与单章两条路径已由 eval 7、8 实跑验证）；`economics` 面向经济学与金融学这类**混合**学科——模型题能复算、统计数据只能核来源、政策题两者都不适用而要给论证要点，三类手段在同一本教材里交织（eval 9、10 待跑）。三份档案共用同一套验证纪律，换的只是核的方式。支持一个新门类不需要改内核，只需加一份档案、在索引里登记一行。
 
@@ -121,13 +121,13 @@ AI 很乐意一章一章罗列概念，像把百科词条装订成册：没有�
 
 ### WorkBuddy 专家包
 
-「教材写作专家」内置全部 5 个技能与学科档案。在仓库根目录运行以下命令即可在本地生成专家包和校验文件。
+「教材写作专家」内置全部 6 个技能与学科档案。在仓库根目录运行以下命令即可在本地生成专家包和校验文件。
 
 ```bash
 python3 scripts/package_workbuddy_expert.py
 ```
 
-生成 `dist/workbuddy-expert/textbook-writer-expert-0.8.0.zip`，用于 WorkBuddy 开放平台的**专家（Agent）**入口。
+生成 `dist/workbuddy-expert/textbook-writer-expert-0.9.0.zip`，用于 WorkBuddy 开放平台的**专家（Agent）**入口。
 双语市场资料、头像、校验清单与上传后验收说明见 [专家包发布指南](docs/workbuddy-publishing.md)。
 WorkBuddy 开放平台上传与宿主实测仍待完成。
 
@@ -141,15 +141,15 @@ WorkBuddy 开放平台上传与宿主实测仍待完成。
 帮我安装 textbook-writer-skills 教材写作 skill 组合：
 
 1. 把 https://github.com/cabbage2000-lab/textbook-writer-skills 克隆到一个临时目录
-2. 确保 ~/.claude/skills/ 存在（没有就创建），把仓库 skills/ 下的**全部 5 个子目录**
+2. 确保 ~/.claude/skills/ 存在（没有就创建），把仓库 skills/ 下的**全部 6 个子目录**
    复制进去，一个都不能少：textbook、textbook-outline、textbook-chapter、
-   textbook-exercises、textbook-init
-   - 这 5 个 skill 是一个整体组合，彼此以 ../<skill 名>/references/ 相对路径互引，
+   textbook-exercises、textbook-init、textbook-lesson-plan
+   - 这 6 个 skill 是一个整体组合，彼此以 ../<skill 名>/references/ 相对路径互引，
      漏装一个就会断链
    - 同名目录直接覆盖，这就是更新
    - 该目录下其他来源的 skill 一个都别动，千万不要清空目录
 3. 删掉临时目录
-4. 告诉我装到了哪里、5 个 skill 是不是都装齐了
+4. 告诉我装到了哪里、6 个 skill 是不是都装齐了
 ```
 
 **装到 Codex** 👇
@@ -158,15 +158,15 @@ WorkBuddy 开放平台上传与宿主实测仍待完成。
 帮我安装 textbook-writer-skills 教材写作 skill 组合：
 
 1. 把 https://github.com/cabbage2000-lab/textbook-writer-skills 克隆到一个临时目录
-2. 确保 ~/.codex/skills/ 存在（没有就创建），把仓库 skills/ 下的**全部 5 个子目录**
+2. 确保 ~/.codex/skills/ 存在（没有就创建），把仓库 skills/ 下的**全部 6 个子目录**
    复制进去，一个都不能少：textbook、textbook-outline、textbook-chapter、
-   textbook-exercises、textbook-init
-   - 这 5 个 skill 是一个整体组合，彼此以 ../<skill 名>/references/ 相对路径互引，
+   textbook-exercises、textbook-init、textbook-lesson-plan
+   - 这 6 个 skill 是一个整体组合，彼此以 ../<skill 名>/references/ 相对路径互引，
      漏装一个就会断链
    - 同名目录直接覆盖，这就是更新
    - 该目录下其他来源的 skill 一个都别动，千万不要清空目录
 3. 删掉临时目录
-4. 告诉我装到了哪里、5 个 skill 是不是都装齐了
+4. 告诉我装到了哪里、6 个 skill 是不是都装齐了
 ```
 
 **装到 WorkBuddy** 👇
@@ -175,17 +175,17 @@ WorkBuddy 开放平台上传与宿主实测仍待完成。
 帮我安装 textbook-writer-skills 教材写作 skill 组合：
 
 1. 把 https://github.com/cabbage2000-lab/textbook-writer-skills 克隆到一个临时目录
-2. 确保 ~/.workbuddy/skills/ 存在（没有就创建），把仓库 skills/ 下的**全部 5 个子目录**
+2. 确保 ~/.workbuddy/skills/ 存在（没有就创建），把仓库 skills/ 下的**全部 6 个子目录**
    复制进去，一个都不能少：textbook、textbook-outline、textbook-chapter、
-   textbook-exercises、textbook-init
-   - 复制的是这 5 个子目录本身，别把整个 skills/ 目录整体套进去——WorkBuddy 会按
+   textbook-exercises、textbook-init、textbook-lesson-plan
+   - 复制的是这 6 个子目录本身，别把整个 skills/ 目录整体套进去——WorkBuddy 会按
      目录层级给技能命名，多套一层技能名就变成 skills:textbook 了
-   - 这 5 个 skill 是一个整体组合，彼此以 ../<skill 名>/references/ 相对路径互引，
+   - 这 6 个 skill 是一个整体组合，彼此以 ../<skill 名>/references/ 相对路径互引，
      漏装一个就会断链
    - 同名目录直接覆盖，这就是更新
    - 该目录下其他来源的 skill 一个都别动，千万不要清空目录
 3. 删掉临时目录
-4. 告诉我装到了哪里、5 个 skill 是不是都装齐了
+4. 告诉我装到了哪里、6 个 skill 是不是都装齐了
 ```
 
 装完**新开一个会话**才会加载——已开的会话看不到新 skill。WorkBuddy 还可以在「技能」面板里核对是否装齐。
@@ -194,7 +194,7 @@ WorkBuddy 开放平台上传与宿主实测仍待完成。
 >
 > **用的是别的宿主？** 同一段提示词，把目标路径换成该宿主的 skills 目录即可。装错位置的表现是 skill 一个都不出现、且没有任何报错——各宿主的 skills 目录**互不读取**，几个宿主都用就各装一份。
 >
-> **能不能只装一个？** 不能。哪怕只想用 `textbook-exercises` 单独出题，它也要读 `textbook-outline` 的 Bloom 动词表和 `textbook` 的交接契约——5 个一起装是最低要求。
+> **能不能只装一个？** 不能。哪怕只想用 `textbook-exercises` 单独出题，它也要读 `textbook-outline` 的 Bloom 动词表和 `textbook` 的交接契约——6 个一起装是最低要求。
 >
 > **一点都不想装？** 用 Codex 或其他读 `AGENTS.md` 的宿主直接打开本仓库目录也能用：仓库根的 [AGENTS.md](AGENTS.md) 会把「写教材」一类请求路由到对应 skill，无需任何安装。
 
@@ -227,7 +227,7 @@ codex plugin add textbook-writer@textbook-writer-skills
 
 #### 从 SkillHub 装（国内源，不用访问 GitHub）
 
-5 个 skill 已上架 [SkillHub](https://skillhub.cn)，好处是全程不必访问 GitHub。先装一次它的 CLI：
+此前发布的 5 个教材技能可从 [SkillHub](https://skillhub.cn) 安装。要使用新增的教案技能，请从本仓库安装完整套件。以下命令适用于此前的五技能版本。先装一次它的 CLI：
 
 ```bash
 curl -fsSL https://skillhub.cn/install/install.sh | bash -s -- --cli-only
@@ -250,9 +250,9 @@ Codex 换 `~/.codex/skills`，WorkBuddy 换 `~/.workbuddy/skills`；只在单个
 >
 > **更新**：同一条命令加 `--force` 覆盖（不加会报 `Target exists`），或用 `skillhub upgrade`（不带 slug 则更新它记录过的全部 skill）。
 >
-> **和上面两条路选一条就行**，别对同一个宿主混用——装的是同一套 skill，混用会装出两份。
+> **和上面两条路选一条就行**，别对同一个宿主混用——混用可能装出重复的技能。
 
-本仓库清单版本为 **v0.8.0**。仓库记录了 v0.6.0 从 SkillHub 安装后的内容比对，以及 v0.7.0 的本地发布预检。[分发决策](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md) · [版本验证记录](CHANGELOG.md)
+本仓库清单版本为 **v0.9.0**。仓库记录了 v0.6.0 从 SkillHub 安装后的内容比对，以及 v0.7.0 的本地发布预检。[分发决策](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md) · [版本验证记录](CHANGELOG.md)
 
 想在本仓库内开发或改着试跑，clone 后执行一次，把 `skills/` 软链为项目级 skills 目录（`.claude/` 已 gitignore，不入库）：
 
@@ -287,6 +287,8 @@ mkdir -p .claude && ln -s ../skills .claude/skills
 | 「设计一份数据结构教材大纲」 | `textbook-outline` | `00-教材设计.md`：教学定位 + UbD 五件套 + 章节树与例题计划 + 全书 Bloom 梯度报告 |
 | 「按大纲写第三章」（也可写一篇带完整例题的深度技术文章） | `textbook-chapter` | 一个 `NN-<章标题>.md`：章引言 → 本章学习目标 → 概念讲解 → 示范例题 → 引导练习 → 独立习题 → 本章小结（含自检清单） |
 | 「出几道矩阵乘法的练习题」 | `textbook-exercises` | 三类题（示范例题 / 引导练习 / 独立习题）+ Bloom 层级标注 + 每题的验证记录（可复算的题附逐题可运行的复算代码，须核来源的题附出处与核验记录；经济学这类混合学科一章之内两种都会出现） |
+| 「按第三章给两个班各备一节 40 分钟的课」 | `textbook-lesson-plan` | 教师用课时教案，承接教材目标，针对不同班情安排活动、检测和反馈 |
+| 「用我的讲义和学生错题备一节复习课」 | `textbook-lesson-plan` | 直接依据指定材料设计教案，附来源与题目核验记录。想先审目标、证据和时间安排，可加“先看设计” |
 | 「初始化教材工作目录」 | `textbook-init` | 目录骨架（可选 git 版本管理与 README 工作说明），随即把你交给 `textbook` 开写 |
 
 ### 已有 Word、讲义或章稿，怎么用？
@@ -359,11 +361,11 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 
 ![作者确定教学定位，先后确认 UbD 五件套和章节规划。每章采用本章大纲、UbD 要素、术语表、前章小结、学科档案、答案排版与可选的本章素材，按学科档案逐题核验。新书默认分离答案，交付目录含 00-前言.md、00-教材设计.md、逐章正文、术语表.md、98-参考答案.md 和含评分标准的 99-表现性任务.md。](images/how-it-works.svg)
 
-换到 skill 视角，分工、调用与三条硬约束是这样的——1 个主 skill 调度 3 个子 skill，另有 1 个独立辅助 skill 负责动笔前的工作目录规划：
+换到 skill 视角，分工、调用与三条硬约束是这样的——1 个主 skill 调度 3 个子 skill，两个独立入口分别用于规划工作目录和编写课时教案。
 
-![textbook 管理五阶段和 .progress.json。textbook-outline 保存两个阶段的草案并分别等待作者确认。textbook-chapter 接收章号、标题、大纲切片、UbD 要素、术语表、前章小结、学科档案、答案排版与可选素材，调用 textbook-exercises 按档案逐题核验。它回传章文件路径、术语和符号增量、实际 Bloom 标注、独立习题答案及素材使用记录。主流程按 handoff-contract.md 回写，textbook-init 单独规划工作目录。](images/skill-composition.svg)
+![textbook 管理五阶段和 .progress.json。textbook-outline 保存两个阶段的草案并分别等待作者确认。textbook-chapter 接收章号、标题、大纲切片、UbD 要素、术语表、前章小结、学科档案、答案排版与可选素材，调用 textbook-exercises 按档案逐题核验。它回传章文件路径、术语和符号增量、实际 Bloom 标注、独立习题答案及素材使用记录。主流程按 handoff-contract.md 回写，textbook-init 单独规划工作目录，textbook-lesson-plan 从教材或教师材料独立备课。](images/skill-composition.svg)
 
-图中作为地基的 [handoff-contract.md](skills/textbook/references/handoff-contract.md)，是阶段间交接契约、教材项目落盘布局、`.progress.json` 状态机与重入规则的**全项目唯一权威定义**——5 个 skill 一律引用它，契约字段名上下游逐字一致。这也是 5 个 skill 必须整体安装的原因：它们以相对路径互相引用，漏装一个就断链。
+图中作为地基的 [handoff-contract.md](skills/textbook/references/handoff-contract.md)，是阶段间交接契约、教材项目落盘布局、`.progress.json` 状态机与重入规则的**全项目唯一权威定义**——6 个 skill 一律引用它，契约字段名上下游逐字一致。这也是 6 个 skill 必须整体安装的原因：它们以相对路径互相引用，漏装一个就断链。
 
 ## 里程碑与验收状态
 
@@ -380,6 +382,7 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 | M9 | 使用者侧成书要件：独立习题答案分离到 `98-参考答案.md`、读者向前页 `00-前言.md`、章首学生版学习目标与章末自检 | [eval 3, 4, 5](evals/evals.json) | ⏳ 待跑（前两道防线通过；答案分离的验收压在走完整调度链的 eval 4，前页与三列覆盖矩阵压在整本书的 eval 5） |
 | M10 | 素材驱动的出题、修订、章节映射和 Word 定位 | [用例 11–15](evals/evals.json) | 0.7.0 的 Codex 记录中，11、12、15 通过。13 已走到第二个停点，最终落盘及 14 的完整首章链路待验。[版本验证记录](CHANGELOG.md) |
 | M11 | 单章与全书的学习目标、习题对齐检查 | [用例 19、20](evals/evals.json) | 2026-12-07 在 Codex 复核 7 项断言通过，包括自测错指、复合目标只检验了一部分、跨章覆盖去重。 |
+| M12 | 从教材章节或教师材料备一节课，按班情设计活动、检测和反馈 | [用例 21–24](evals/evals.json) | 2026-12-10 在 Codex 独立会话通过四项用例，共生成五份教案，复核课时并重跑 18 段答案验证代码。 |
 
 逐条判定证据（断言、产物、判定记录）保存在 `evals/workspace/`（已 gitignore，不入库）；判定纪律、各用例耗时与跨宿主复跑口径见 [evals/README.md](evals/README.md)。
 
@@ -387,11 +390,11 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 
 ## 仓库结构
 
-五区：`skills/`（5 个 skill 主体，各自 `references/` 存放知识底座——UbD 指南、Bloom 动词表、章节模板、文体规范、例题验证规范、表现性任务评价标准、工作目录布局，以及学科档案规格与 `profiles/` 下的可插拔档案：随学科变化的题型集、验证手段、认知动词、章内段义都收在那里，支持新学科门类 = 加一份档案）；三个分发清单目录 `.claude-plugin/`、`.codex-plugin/`、`.codebuddy-plugin/`（Codex 的 marketplace 清单另在 `.agents/plugins/`，让仓库自身成为三宿主都能一键装的插件市场）；[AGENTS.md](AGENTS.md)（不自动加载 skill frontmatter 的宿主在仓库内的入口指路文件，免安装可用）；[evals/](evals/README.md)（行为测试用例：prompt + 客观断言，用例定义入库、运行产物不入库）；`scripts/` + `tests/`（结构校验脚本及其单元测试，零第三方依赖，Python 3.10+ 标准库）。
+五区：`skills/`（6 个 skill 主体，各自 `references/` 存放知识底座——UbD 指南、Bloom 动词表、章节模板、文体规范、例题验证规范、表现性任务评价标准、工作目录布局，以及学科档案规格与 `profiles/` 下的可插拔档案：随学科变化的题型集、验证手段、认知动词、章内段义都收在那里，支持新学科门类 = 加一份档案）；三个分发清单目录 `.claude-plugin/`、`.codex-plugin/`、`.codebuddy-plugin/`（Codex 的 marketplace 清单另在 `.agents/plugins/`，让仓库自身成为三宿主都能一键装的插件市场）；[AGENTS.md](AGENTS.md)（不自动加载 skill frontmatter 的宿主在仓库内的入口指路文件，免安装可用）；[evals/](evals/README.md)（行为测试用例：prompt + 客观断言，用例定义入库、运行产物不入库）；`scripts/` + `tests/`（结构校验脚本及其单元测试，零第三方依赖，Python 3.10+ 标准库）。
 
 ## 贡献
 
-想参与开发或二次定制，先读 [CONTRIBUTING.md](CONTRIBUTING.md)：改动的影响半径（`handoff-contract.md` 牵动全部 5 个 skill）、修改 skill 的完成标准（结构校验 → 单元测试 → 按映射表重跑受影响的 evals 用例 → 更新 CHANGELOG）、写 skill 的规范、新增 skill 清单与发版流程。架构决策摘要见 [docs/adr/](docs/adr/README.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)。在本仓库内开发的软链装法见上面「快速开始」末尾。
+想参与开发或二次定制，先读 [CONTRIBUTING.md](CONTRIBUTING.md)：改动的影响半径（`handoff-contract.md` 牵动全部 6 个 skill）、修改 skill 的完成标准（结构校验 → 单元测试 → 按映射表重跑受影响的 evals 用例 → 更新 CHANGELOG）、写 skill 的规范、新增 skill 清单与发版流程。架构决策摘要见 [docs/adr/](docs/adr/README.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)。在本仓库内开发的软链装法见上面「快速开始」末尾。
 
 ## 许可
 

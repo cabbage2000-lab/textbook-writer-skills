@@ -8,7 +8,7 @@
 skills/
 ├── textbook/                          # 主 skill：五阶段调度 + .progress.json 状态机
 │   └── references/
-│       ├── handoff-contract.md        # ⚠️ 全项目契约权威定义——5 个 skill 都依赖它
+│       ├── handoff-contract.md        # ⚠️ 全项目契约权威定义——6 个 skill 都依赖它
 │       ├── subject-profile-spec.md    # ⚠️ 学科档案规格：四个可变点的收口处
 │       └── profiles/                  # 学科档案（可插拔，加一个学科 = 加一个文件）
 │           ├── stem.md                #   数学/物理/计算机…：答案可复算
@@ -17,6 +17,7 @@ skills/
 ├── textbook-outline/                  # 阶段 1-3：教学定位 → UbD 五件套(gate) → 章节树(gate)
 ├── textbook-chapter/                  # 阶段 4：四段式单章写作
 ├── textbook-exercises/                # 被单章调用：三类题生成 + 每题验证
+├── textbook-lesson-plan/                # 独立备课：教材或教师材料生成一课时教案
 └── textbook-init/                     # 独立辅助（不入调度链）：动笔前规划并创建工作目录
 ```
 
@@ -24,8 +25,8 @@ skills/
 
 改动的影响半径从大到小：
 
-1. **handoff-contract.md**（契约/落盘布局/状态机/gate 判定）：牵动全部 5 个 skill，必须全量重跑 evals 用例 1–4；涉及第 3 节落盘布局时补跑 6（textbook-init 的方案呈现与 README 模板引用该节）；
-2. **subject-profile-spec.md**（档案规格：四节结构、消费关系、内核边界）：牵动全部 5 个 skill 与所有档案，同 1 处理；**改某一份档案**只影响用该档案的教材，重跑该档案对应的用例；
+1. **handoff-contract.md**（契约/落盘布局/状态机/gate 判定）：牵动全部 6 个 skill，必须全量重跑 evals 用例 1–4；涉及第 3 节落盘布局时补跑 6（textbook-init 的方案呈现与 README 模板引用该节）；
+2. **subject-profile-spec.md**（档案规格：四节结构、消费关系、内核边界）：牵动全部 6 个 skill 与所有档案，同 1 处理；**改某一份档案**只影响用该档案的教材，重跑该档案对应的用例；
 3. **SKILL.md 的调用契约段**（输入/输出契约、两种调用模式）：牵动调用方与被调用方两侧，重跑双方用例；
 4. **SKILL.md 的流程段 / references**：只影响本 skill，重跑对应用例即可；
 5. **scripts/ tests/ docs/**：不影响 skill 行为，CI 绿即可。
@@ -56,6 +57,7 @@ python3 -m unittest discover -s tests                 # 单元测试
    | textbook-chapter | 2, 3 |
    | textbook-exercises | 2 |
    | textbook-init | 6 |
+   | textbook-lesson-plan | 21–24 |
    | `profiles/stem.md` | 1, 2, 3 |
    | `profiles/humanities.md` | 7, 8 |
    | `profiles/economics.md` | 9, 10 |
@@ -74,7 +76,7 @@ python3 -m unittest discover -s tests                 # 单元测试
 
 - **frontmatter**：`name` 与目录名一致；`description` 承担全部触发职责——写清"何时用 + 干什么 + 何时不用"，带中文触发词示例，50–1024 字符；另有 SkillHub 上架要的 `slug`（**必须逐字等于目录名**，它同时是用户机器上的安装目录名）、`displayName`、`version`（与 `.claude-plugin/plugin.json` 一致）、`summary`（写明"需与其余 skill 同级安装"），取舍见 [ADR 0011](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md)；白名单外的字段一概不写；
 - **渐进披露**：SKILL.md 只放工作流骨架（目标 ≤ 500 行），操作细节、模板、查表下沉到 `references/`，并在正文明确指路"何时读哪个文件"；
-- **跨 skill 引用**：一律相对路径（`../<skill-name>/references/xxx.md`），校验脚本会检查存在性；5 个 skill 是整体组合，不得引入仓库外依赖；
+- **跨 skill 引用**：一律相对路径（`../<skill-name>/references/xxx.md`），校验脚本会检查存在性；6 个 skill 是整体组合，不得引入仓库外依赖；
 - **跨宿主中立**：核心路径只依赖通用 agent skills 标准（SKILL.md frontmatter + `references/` 分层加载 + 相对路径互引）。宿主专有能力只能作可选增强，且必须写明纯文本降级路径——现存两处是 Skill 工具调子 skill（降级为直接读对方 SKILL.md）与 AskUserQuestion 一轮提问（降级为编号提问）。三个宿主的装法与六份分发清单见 [README](README.md) 与 CLAUDE.md 的「分发与跨宿主」一节；
 - **解释为什么**：给模型的指令尽量讲清动机（"上下文膨胀会让长教材写不完"），而不是堆砌大写的 MUST；
 - **无占位符**：TBD/TODO/FIXME/待补充 一律不准入库，校验脚本强制。
@@ -103,7 +105,7 @@ python3 -m unittest discover -s tests                 # 单元测试
 
 版本号语义：**MAJOR** = 契约或落盘格式不兼容变更（老项目的 `.progress.json` 不能续用）；**MINOR** = 新增 skill/新能力；**PATCH** = 指令修正与文档修补。
 
-1. 同步升版带 `version` 的**十处**：三宿主六份清单里的五处——`.claude-plugin/{plugin,marketplace}.json`、`.codex-plugin/plugin.json`、`.codebuddy-plugin/{plugin,marketplace}.json`（`.agents/plugins/marketplace.json` 按 Codex 规范不带 version，无需改）——加上 5 个 `skills/*/SKILL.md` 的 frontmatter（SkillHub 从这里读版本号，见 [ADR 0011](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md)）。任一处不一致 CI 会拒绝。README 的 version badge 也是同一份事实，但**没有脚本守着**——v0.2.0 发版时它漏改过一次，别再漏；
+1. 同步升版带 `version` 的**十一处**：三宿主六份清单里的五处——`.claude-plugin/{plugin,marketplace}.json`、`.codex-plugin/plugin.json`、`.codebuddy-plugin/{plugin,marketplace}.json`（`.agents/plugins/marketplace.json` 按 Codex 规范不带 version，无需改）——加上 6 个 `skills/*/SKILL.md` 的 frontmatter（SkillHub 从这里读版本号，见 [ADR 0011](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md)）。任一处不一致 CI 会拒绝。README 的 version badge 也是同一份事实，但**没有脚本守着**——v0.2.0 发版时它漏改过一次，别再漏；
 2. CHANGELOG 的 Unreleased 段落固化为版本号 + 日期；
 3. 打 tag：`git tag v<version> && git push --tags`。
 4. push tag 后 GitHub Actions（[.github/workflows/release.yml](.github/workflows/release.yml)）会自动创建对应的 GitHub Release，说明文字取自 CHANGELOG 对应版本段；若需要给历史 tag 补建或更新 Release，手动触发 `gh workflow run release.yml -f tag=v<version>`。
