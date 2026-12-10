@@ -3,6 +3,7 @@
 from pathlib import Path
 import struct
 import xml.etree.ElementTree as ET
+import zlib
 from zipfile import ZIP_DEFLATED, ZipFile
 
 NS = {
@@ -26,6 +27,7 @@ def name(tag):
 
 
 def node(parent, tag, **attrs):
+    # Shorthand qualifies both tag and attributes with w:. Explicit tags allow mixed names such as r:id.
     if ":" not in tag:
         tag = "w:" + tag
         attrs = {"w:" + key: value for key, value in attrs.items()}
@@ -59,6 +61,7 @@ def run(parent, text, *, bold=False, italic=False, code=False, link=False):
     if link:
         node(prop, "color", val="1F4E79")
         node(prop, "u", val="single")
+    # Code indentation and spaces on either side of a styled run must survive Word's whitespace handling.
     for i, line in enumerate(text.split("\n")):
         if i:
             node(r, "br")
@@ -70,6 +73,8 @@ def run(parent, text, *, bold=False, italic=False, code=False, link=False):
 
 def styles():
     root = ET.Element(name("w:styles"))
+    # Sizes in word-layout.md are in points. Word stores font sizes in half-points,
+    # paragraph spacing in twips and automatic line spacing in 240ths of a line.
     def style(key, label, size, *, heading=0, align=None, color="222222", before=0):
         s = node(root, "style", type="paragraph", styleId=key)
         node(s, "name", val=label)
@@ -83,6 +88,7 @@ def styles():
         if align:
             node(p, "jc", val=align)
         if heading:
+            # Word's navigation pane uses zero-based outline levels, starting at 0 for Heading 1.
             node(p, "outlineLvl", val=heading - 1)
         r = node(s, "rPr")
         node(r, "rFonts", ascii="Calibri", hAnsi="Calibri", eastAsia="微软雅黑")
@@ -113,6 +119,7 @@ def cell_rows(body, rows):
     for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
         node(borders, side, val="single", sz=4, color="CAD6DE")
     grid = node(table, "tblGrid")
+    # Use one grid for the whole table. Short rows get empty cells so later columns keep their alignment.
     cols = max(map(len, rows))
     width = PAGE_WIDTH // cols
     for _ in range(cols):
@@ -139,23 +146,104 @@ def relationships(entries):
     return root
 
 
-def image_size(data):
-    if data.startswith(b"\x89PNG\r\n\x1a\n") and data[12:16] == b"IHDR":
-        return "png", *struct.unpack(">II", data[16:24])
-    if data.startswith(b"\xff\xd8"):
-        pos = 2
-        while pos + 4 < len(data) and data[pos] == 0xff:
-            marker = data[pos + 1]
-            if marker == 0xff:
-                pos += 1
-                continue
-            length = int.from_bytes(data[pos + 2:pos + 4], "big")
-            if marker in (0xc0, 0xc1, 0xc2, 0xc3):
-                height, width = struct.unpack(">HH", data[pos + 5:pos + 9])
-                return "jpeg", width, height
-            if length < 2 or marker in (0xda, 0xd9):
+def _png_size(data):
+    position = 8
+    size = None
+    has_image_data = False
+    while position + 12 <= len(data):
+        length = int.from_bytes(data[position:position + 4], "big")
+        end = position + 12 + length
+        if end > len(data):
+            break
+        kind = data[position + 4:position + 8]
+        payload = data[position + 8:end - 4]
+        checksum = int.from_bytes(data[end - 4:end], "big")
+        if zlib.crc32(kind + payload) != checksum:
+            break
+        if size is None:
+            if kind != b"IHDR" or length != 13:
                 break
-            pos += 2 + length
+            size = struct.unpack(">II", payload[:8])
+        elif kind == b"IHDR":
+            break
+        elif kind == b"IDAT":
+            has_image_data |= bool(payload)
+        elif kind == b"IEND":
+            if not payload and has_image_data:
+                return size
+            break
+        position = end
+    raise ValueError("PNG 文件不完整或块校验失败")
+
+
+def _jpeg_scan_end(data, start):
+    """Skip entropy bytes, including stuffed FF, restart markers and fill bytes."""
+    position = start
+    while position < len(data):
+        marker_start = data.find(b"\xff", position)
+        if marker_start < 0:
+            break
+        marker_byte = marker_start + 1
+        while marker_byte < len(data) and data[marker_byte] == 0xff:
+            marker_byte += 1
+        if marker_byte == len(data):
+            break
+        marker = data[marker_byte]
+        if marker == 0 or 0xd0 <= marker <= 0xd7:
+            position = marker_byte + 1
+            continue
+        return marker_start
+    raise ValueError("JPEG 扫描数据缺少结束标记")
+
+
+def _jpeg_size(data):
+    position = 2
+    size = None
+    has_scan = False
+    while position < len(data) and data[position] == 0xff:
+        while position < len(data) and data[position] == 0xff:
+            position += 1
+        if position == len(data):
+            break
+        marker = data[position]
+        position += 1
+        if marker == 0xd9:
+            if size is not None and has_scan:
+                return size
+            break
+        if marker in (0, 0xd8) or 0xd0 <= marker <= 0xd7:
+            break
+        if marker == 1:
+            continue
+        if position + 2 > len(data):
+            break
+        length = int.from_bytes(data[position:position + 2], "big")
+        end = position + length
+        if length < 2 or end > len(data):
+            break
+        payload = data[position + 2:end]
+        position = end
+        if marker in (0xc0, 0xc1, 0xc2, 0xc3):
+            if len(payload) < 6 or len(payload) != 6 + 3 * payload[5]:
+                break
+            height, width = struct.unpack(">HH", payload[1:5])
+            size = width, height
+        elif marker == 0xda:
+            if size is None or not payload or len(payload) != 4 + 2 * payload[0]:
+                break
+            scan_end = _jpeg_scan_end(data, position)
+            if scan_end == position:
+                break
+            has_scan = True
+            position = scan_end
+    raise ValueError("JPEG 文件不完整或缺少图像数据")
+
+
+def image_size(data):
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png", *_png_size(data)
+    if data.startswith(b"\xff\xd8"):
+        return "jpeg", *_jpeg_size(data)
     raise ValueError("插图需要 PNG 或 JPEG 格式")
 
 
@@ -176,6 +264,8 @@ class Document:
         ident = f"image{idx}"
         self.media[path] = data
         self.rels.append((ident, "image", path, False))
+        # Drawing extents are in EMUs (9,525 per pixel at 96 dpi, 635 per twip).
+        # One scale factor preserves the aspect ratio against both page limits.
         factor = min(9525, PAGE_WIDTH * 635 / w, 8200000 / h)
         extent = dict(cx=round(w * factor), cy=round(h * factor))
         frame = node(node(node(p, "r"), "drawing"), "wp:inline")
@@ -219,6 +309,7 @@ class Document:
                 archive.writestr(key, xml(root))
             for key, data in self.media.items():
                 archive.writestr("word/" + key, data)
+        # Reopen the finished ZIP to check entry CRCs and XML syntax before export() publishes it.
         with ZipFile(path) as archive:
             if archive.testzip():
                 raise ValueError("Word 文件完整性校验失败")

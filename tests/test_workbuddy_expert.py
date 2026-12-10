@@ -57,6 +57,7 @@ class WorkBuddyExpertTest(unittest.TestCase):
             original = (packager.ROOT / relative).read_bytes()
             packaged = self.files[relative.as_posix()]
             with self.subTest(path=str(relative)):
+                # Market metadata changes the entry file's header. The body and all other resources must survive exactly.
                 if relative.name == "SKILL.md":
                     source_header, source_body = packager.split_frontmatter(original.decode("utf-8"))
                     header, body = packager.split_frontmatter(packaged.decode("utf-8"))
@@ -75,17 +76,25 @@ class WorkBuddyExpertTest(unittest.TestCase):
         document = workspace / "lecture.docx"
         text_box = ('<w:drawing><w:txbxContent><w:p><w:r><w:t>框内旁注</w:t></w:r></w:p>'
                     '</w:txbxContent></w:drawing>')
-        xml = ('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        xml = ('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+               'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">'
                f'<w:body><w:p><w:r><w:t>教材素材</w:t>{text_box}</w:r></w:p>'
                f'<w:tbl><w:tr><w:tc><w:p><w:r><w:t>数据表格</w:t>{text_box}</w:r></w:p>'
-               '</w:tc></w:tr></w:tbl></w:body></w:document>')
+               '</w:tc></w:tr></w:tbl>'
+               '<w:p><m:oMath><m:r><m:t>8</m:t></m:r></m:oMath></w:p>'
+               '</w:body></w:document>')
         with zipfile.ZipFile(document, "w") as bundle:
             bundle.writestr("word/document.xml", xml)
         script = self.installed / "skills/textbook/references/extract_docx.py"
         result = subprocess.run([sys.executable, "-B", str(script), str(document)],
                                 cwd=workspace, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "[P1] 教材素材\n[T1R1C1] 数据表格\n")
+        self.assertEqual(
+            result.stdout,
+            "[P1] 教材素材\n[T1R1C1] 数据表格\n"
+            "[P2] 【⚠️ 需作者确认：原生公式未提取，请核对原 Word】\n",
+        )
+        self.assertIn("原生公式", result.stderr)
         self.assertFalse((workspace / ".progress.json").exists())
         for name, content in self.files.items():
             self.assertEqual((self.installed / name).read_bytes(), content)
@@ -98,6 +107,7 @@ class WorkBuddyExpertTest(unittest.TestCase):
                 "01-甲 乙.md": "# 第一章\n**章内例题** $x^2$\n"
                               "<details><summary>提示一</summary>\n提示内容\n</details>\n"
                               "| 项 | 值 |\n|---|---|\n| $O(|V|+|E|)$ | `A|B` |\n"
+                              "## 绝对值 $|x|$\n"
                               "```python\nprint('**literal**')\n```\n![示意](图.png)",
                 "02-结语.md": "# 第二章\n- [ ] 能完成迁移任务",
                 "98-参考答案.md": "# 参考答案\n独立习题解答位置",
@@ -113,6 +123,7 @@ class WorkBuddyExpertTest(unittest.TestCase):
                 "8MgxjFxpACG/APp0Rp3vAAAAAElFTkSuQmCC"))
             script = self.installed / "skills/textbook/scripts/export_docx.py"
             def invoke(layout):
+                # Hide optional renderers so this test exercises the standard-library export on every machine.
                 return subprocess.run([sys.executable, "-B", str(script), "--project", str(project),
                                        "--title", "甲/乙", "--chapters", "2", "--answer-layout", layout],
                                       cwd=project, env=dict(os.environ, PATH=""), capture_output=True, text=True)
@@ -130,6 +141,15 @@ class WorkBuddyExpertTest(unittest.TestCase):
                 self.assertIsNotNone(body.find(".//m:sSup", ns))
                 rows = body.findall(".//w:tbl/w:tr", ns)
                 self.assertEqual([len(row.findall("w:tc", ns)) for row in rows], [2, 2])
+                absolute_heading = [
+                    p for p in body.findall(".//w:p", ns)
+                    if "".join(p.itertext()) == "绝对值 |x|"
+                ]
+                self.assertEqual(len(absolute_heading), 1)
+                self.assertEqual(
+                    absolute_heading[0].find("w:pPr/w:pStyle", ns).get(f"{{{ns['w']}}}val"),
+                    "Heading2",
+                )
                 anchors = {v.get("{%s}name" % ns["w"]) for v in body.findall(".//w:bookmarkStart", ns)}
                 links = [v.get("{%s}anchor" % ns["w"]) for v in body.findall(".//w:hyperlink", ns)]
                 self.assertEqual(len(links), 2)
@@ -142,11 +162,25 @@ class WorkBuddyExpertTest(unittest.TestCase):
                 self.assertLess(text.index("第二章"), text.index("独立习题解答位置"))
             for key, value in sources.items():
                 self.assertEqual((project / key).read_text(encoding="utf-8"), value)
+            # The missing image fails during rendering. The missing answer file below fails during input selection.
+            # In both cases the previous successful DOCX must remain byte-for-byte intact.
             old = dest.read_bytes()
             chapter = project / "02-结语.md"
             chapter.write_text("# 第二章\n![插图](缺图.png)", encoding="utf-8")
             self.assertNotEqual(invoke("separate").returncode, 0)
             self.assertEqual(dest.read_bytes(), old)
+            png = (project / "图.png").read_bytes()
+            for data in (
+                png[:24], png[:-12], png[:40] + bytes([png[40] ^ 1]) + png[41:],
+                b"\xff\xd8\xff\xe1\x00\x10short",
+            ):
+                with self.subTest(image=data[:16]):
+                    (project / "损坏图.png").write_bytes(data)
+                    chapter.write_text("# 第二章\n![插图](损坏图.png)", encoding="utf-8")
+                    failed = invoke("separate")
+                    self.assertNotEqual(failed.returncode, 0)
+                    self.assertIn("损坏图.png", failed.stderr)
+                    self.assertEqual(dest.read_bytes(), old)
             chapter.write_text(sources[chapter.name], encoding="utf-8")
             # Older inline projects can still have an unrelated/stale answer file.
             self.assertEqual(invoke("inline").returncode, 0)

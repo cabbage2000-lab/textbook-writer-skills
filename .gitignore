@@ -7,10 +7,8 @@ __pycache__/
 # skill 试跑与 eval 运行产物（evals/evals.json 用例定义要入库，运行结果不入库）
 evals/workspace/
 
-# docs 下保留 adr/ 与专家包发布指南入库，其余本地设计、调研文档不入库
-docs/*
-!docs/adr/
-!docs/workbuddy-publishing.md
+# docs 下全部为本地内部资料，不纳入版本管理或上传 GitHub
+/docs/
 
 # MCP 工具运行缓存
 .playwright-mcp/

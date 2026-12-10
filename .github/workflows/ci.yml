@@ -17,5 +17,6 @@ jobs:
           python-version: "3.11"
       - name: 结构校验（skills + plugin 清单 + 仓库健康）
         run: python3 scripts/validate_skills.py
+      # 测试会从当前 Git 索引选取技能资源，构建专家 ZIP，并在解压目录中运行 Word 脚本。
       - name: 单元测试
         run: python3 -m unittest discover -s tests -v

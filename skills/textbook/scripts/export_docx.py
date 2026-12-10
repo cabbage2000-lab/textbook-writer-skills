@@ -31,7 +31,12 @@ HEADING = re.compile(r"^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 TABLE_DIVIDER = re.compile(r"^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
 LIST = re.compile(r"^(\s*)([-*+]\s+|\d+[.)]\s+)(.*)$")
+# Consume escapes, code spans and formulas whole so pipes in expressions like |V| stay in the cell.
 TABLE_TOKEN = re.compile(r"\\.|(?P<ticks>`+).*?(?P=ticks)|\$(?:\\.|[^$])*?\$|\|")
+TABLE_INTERRUPTION = re.compile(
+    r"^\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>|`{3,}|~{3,}|\$\$"
+    r"|<svg\b|</?details\b|<summary\b)", re.I
+)
 
 
 def table_cells(line):
@@ -51,12 +56,14 @@ def source_files(project, count, layout):
     if count < 1:
         raise ValueError("章数必须大于零")
     files = [project / PREFACE]
+    # In a long book the appendix prefixes (98 and 99) can also be chapter numbers.
     reserved = {ANSWERS, TASKS, GLOSSARY}
     for number in range(1, count + 1):
         matches = [p for p in project.glob(f"{number:02d}-*.md") if p.name not in reserved]
         if len(matches) != 1:
             raise ValueError(f"第 {number} 章应有一份章稿，找到 {len(matches)} 份：{matches}")
         files.extend(matches)
+    # An inline project can still contain an old answer file. The layout determines what goes to readers.
     if layout == "separate":
         files.append(project / ANSWERS)
     files.extend([project / TASKS, project / GLOSSARY])
@@ -75,6 +82,7 @@ class Book:
         self.doc = Document()
         self.files = files
         self.work = work
+        # File bookmarks are known from the reading order. Heading bookmarks are discovered while rendering.
         self.anchors = {p.name: f"part{i}" for i, p in enumerate(files)}
         self.section_ids = {}
         self.bookmarks = 0
@@ -96,10 +104,12 @@ class Book:
             self.doc.rels.append((rid, "hyperlink", url, True))
             target = node(p, "w:hyperlink", **{"r:id": rid})
         else:
+            # A chapter filename may itself contain '#'. Try its full name before interpreting a fragment.
             literal = unquote(url).removeprefix("./")
             file = literal if literal in self.anchors else unquote(parts.path).removeprefix("./") or self.file.name
             anchor = self.anchors.get(file)
             if not anchor:
+                # A broken contents or chapter link blocks delivery. Other local citations retain their path in print.
                 if self.file.name == PREFACE or re.match(r"^\d+-", file) or file == GLOSSARY:
                     raise ValueError(f"{self.file.name} 的链接没有对应的读者文件：{url}")
                 run(p, f"{label}（{url}）")
@@ -137,6 +147,8 @@ class Book:
             with ZipFile(dest) as z:
                 body = ET.fromstring(z.read("word/document.xml")).find("w:body", NS)
             paras = body.findall("w:p", NS)
+            # Recover formulas by position only if every input has an output paragraph.
+            # Otherwise keep the TeX in place rather than attach an equation to the wrong exercise.
             if len(paras) == len(values):
                 converted = {v: p.find(".//m:oMath", NS) for v, p in zip(values, paras)}
         for file, p, holder, tex in self.math_fallbacks:
@@ -148,13 +160,17 @@ class Book:
                 p.remove(holder)
 
     def picture(self, p, label, url):
+        # Resolve symlinks as well as '..' before deciding whether the asset belongs to this project.
         path = (self.file.parent / unquote(url)).resolve()
         if not path.is_relative_to(self.file.parent) or not path.is_file():
             raise ValueError(f"{self.file.name} 找不到项目内的插图：{url}")
         if path.suffix.lower() == ".svg":
             self.diagram(path.read_text(encoding="utf-8"), "svg", p)
         else:
-            self.doc.image(p, path.read_bytes(), label)
+            try:
+                self.doc.image(p, path.read_bytes(), label)
+            except ValueError as exc:
+                raise ValueError(f"{self.file.name} 的插图 {url} 不可用：{exc}") from exc
 
     def inline(self, p, text, **style):
         pos = 0
@@ -183,6 +199,7 @@ class Book:
             run(p, text[pos:], **style)
 
     def diagram(self, source, lang, p=None):
+        # The digest is also the filename reported to the author. A supplied PNG can be reused on the next export.
         digest = sha256(source.encode()).hexdigest()[:16]
         asset = self.file.parent / "插图" / f"{digest}.png"
         data = self.asset_cache.get(digest)
@@ -211,85 +228,116 @@ class Book:
             self.warnings[(self.file.name, "示意图保留源码，可补对应 PNG")].add(str(asset.relative_to(self.file.parent)))
             run(paragraph(self.doc.body, "Code") if p is None else p, source, code=True)
 
+    def _write_part_title(self, lines, index):
+        first = next((i for i, line in enumerate(lines) if line.strip()), None)
+        # The opening H1 supplies the part title. Consume it here to avoid a duplicate entry in Word's outline.
+        first_h1 = first is not None and lines[first].startswith("# ")
+        title = lines[first][2:].strip() if first_h1 else self.file.stem
+        p = paragraph(self.doc.body, "Heading1", new_page=True)
+        anchor = self.anchors[self.file.name]
+        self.bookmark(p, anchor)
+        self.section_ids[self.file.name, slug(title)] = anchor
+        run(p, "前言" if index == 0 else title)
+        return first + 1 if first_h1 else 0
+
+    def _write_fenced_block(self, lines, content_start, fence):
+        # Consume the entire block before inline parsing so Markdown in a code sample remains literal.
+        end = fence[1] if fence else "$$"
+        for closing_line in range(content_start, len(lines)):
+            marker = lines[closing_line].strip()
+            if marker == end:
+                break
+            if fence and len(marker) >= len(end) and set(marker) == {end[0]}:
+                break
+        else:
+            raise ValueError(f"{self.file.name}:{content_start} 缺少结束标记 {end}")
+
+        source = "\n".join(lines[content_start:closing_line])
+        language = fence[2].strip().lower() if fence else None
+        if language is None:
+            self.math(paragraph(self.doc.body), source)
+        elif language in ("mermaid", "svg"):
+            self.diagram(source, language)
+        else:
+            run(paragraph(self.doc.body, "Code"), source, code=True)
+        return closing_line + 1
+
+    def _write_svg_block(self, opening_line, lines, next_line):
+        svg_lines = [opening_line]
+        while "</svg>" not in svg_lines[-1]:
+            if next_line == len(lines):
+                raise ValueError(f"{self.file.name} 缺少 SVG 结束标记")
+            svg_lines.append(lines[next_line])
+            next_line += 1
+        self.diagram("\n".join(svg_lines), "svg")
+        return next_line
+
+    def _write_table(self, header, lines, divider_line):
+        cells = [table_cells(header)]
+        next_line = divider_line + 1
+        while next_line < len(lines) and "|" in lines[next_line]:
+            if TABLE_INTERRUPTION.match(lines[next_line]):
+                break
+            cells.append(table_cells(lines[next_line]))
+            next_line += 1
+        for p, cell in cell_rows(self.doc.body, cells):
+            self.inline(p, cell)
+        return next_line
+
+    def _write_heading(self, heading):
+        title = heading[2]
+        p = paragraph(self.doc.body, f"Heading{len(heading[1])}")
+        ident = f"section{self.bookmarks + 1}"
+        self.bookmark(p, ident)
+        # Repeated headings within one file get distinct fragment names, e.g. summary and summary-1.
+        base_key = slug(title)
+        key = base_key
+        suffix = 1
+        while (self.file.name, key) in self.section_ids:
+            key = f"{base_key}-{suffix}"
+            suffix += 1
+        self.section_ids[self.file.name, key] = ident
+        self.inline(p, title)
+
+    def _write_list_item(self, item):
+        indentation, marker, content = item.groups()
+        marker = marker.strip()
+        label = marker if marker[0].isdigit() else "•"
+        if content.startswith(("[ ] ", "[x] ", "[X] ")):
+            label = "☐" if content.startswith("[ ]") else "☑"
+            content = content[4:]
+        p = paragraph(self.doc.body)
+        node(p[0], "ind", left=360 + len(indentation) * 100, hanging=240)
+        self.inline(p, f"{label}  {content}")
+
     def blocks(self, path, index):
         self.file = path
         lines = path.read_text(encoding="utf-8-sig").splitlines()
-        first = next((i for i, s in enumerate(lines) if s.strip()), None)
-        first_h1 = first is not None and lines[first].startswith("# ")
-        title = lines[first][2:].strip() if first_h1 else path.stem
-        p = paragraph(self.doc.body, "Heading1", new_page=True)
-        self.bookmark(p, self.anchors[path.name])
-        self.section_ids[(path.name, slug(title))] = self.anchors[path.name]
-        run(p, "前言" if index == 0 else title)
-        i = first + 1 if first_h1 else 0
-        while i < len(lines):
-            line = lines[i]
-            i += 1
+        next_line = self._write_part_title(lines, index)
+        while next_line < len(lines):
+            line = lines[next_line]
+            next_line += 1
+            starts_block = TABLE_INTERRUPTION.match(line)
             # Guided exercises use HTML disclosure blocks; print each hint in order.
             line = re.sub(r"^\s*</?details(?:\s+open)?\s*>", "", line, flags=re.I)
             line = re.sub(r"^\s*<summary>(.*?)</summary>\s*$", r"**\1**", line, flags=re.I)
-            if not line.strip() or re.fullmatch(r"\s*(?:-{3,}|\*{3,}|_{3,})\s*", line):
+            stripped = line.strip()
+            if not stripped or re.fullmatch(r"(?:-{3,}|\*{3,}|_{3,})", stripped):
                 continue
             fence = FENCE.match(line)
-            if fence or line.strip() == "$$":
-                end = fence[1] if fence else "$$"
-                start = i
-                while i < len(lines):
-                    marker = lines[i].strip()
-                    if marker == end or (fence and len(marker) >= len(end) and set(marker) == {end[0]}):
-                        break
-                    i += 1
-                if i == len(lines):
-                    raise ValueError(f"{path.name}:{start} 缺少结束标记 {end}")
-                source = "\n".join(lines[start:i])
-                i += 1
-                if not fence:
-                    self.math(paragraph(self.doc.body), source)
-                elif fence[2].strip().lower() in ("mermaid", "svg"):
-                    self.diagram(source, fence[2].strip().lower())
-                else:
-                    run(paragraph(self.doc.body, "Code"), source, code=True)
+            if fence or stripped == "$$":
+                next_line = self._write_fenced_block(lines, next_line, fence)
             elif line.lstrip().startswith("<svg"):
-                raw = [line]
-                while "</svg>" not in raw[-1] and i < len(lines):
-                    raw.append(lines[i])
-                    i += 1
-                if "</svg>" not in raw[-1]:
-                    raise ValueError(f"{path.name} 缺少 SVG 结束标记")
-                self.diagram("\n".join(raw), "svg")
-            elif line.strip().startswith("$$") and line.strip().endswith("$$"):
-                self.math(paragraph(self.doc.body), line.strip()[2:-2].strip())
-            elif i < len(lines) and "|" in line and TABLE_DIVIDER.match(lines[i]):
-                rows = [line]
-                i += 1
-                while i < len(lines) and "|" in lines[i] and lines[i].strip():
-                    rows.append(lines[i])
-                    i += 1
-                cells = [table_cells(row) for row in rows]
-                for p, cell in cell_rows(self.doc.body, cells):
-                    self.inline(p, cell)
+                next_line = self._write_svg_block(line, lines, next_line)
+            elif stripped.startswith("$$") and stripped.endswith("$$"):
+                self.math(paragraph(self.doc.body), stripped[2:-2].strip())
+            elif (not starts_block and next_line < len(lines)
+                  and "|" in line and TABLE_DIVIDER.match(lines[next_line])):
+                next_line = self._write_table(line, lines, next_line)
             elif heading := HEADING.match(line):
-                title = heading[2]
-                p = paragraph(self.doc.body, f"Heading{len(heading[1])}")
-                ident = f"section{self.bookmarks + 1}"
-                self.bookmark(p, ident)
-                key = slug(title)
-                suffix = 1
-                while (path.name, key) in self.section_ids:
-                    key = f"{slug(title)}-{suffix}"
-                    suffix += 1
-                self.section_ids[path.name, key] = ident
-                self.inline(p, title)
+                self._write_heading(heading)
             elif item := LIST.match(line):
-                marker = item[2].strip()
-                label = marker if marker[0].isdigit() else "•"
-                content = item[3]
-                if content.startswith(("[ ] ", "[x] ", "[X] ")):
-                    label = "☐" if content.startswith("[ ]") else "☑"
-                    content = content[4:]
-                p = paragraph(self.doc.body)
-                node(p[0], "ind", left=360 + len(item[1]) * 100, hanging=240)
-                self.inline(p, f"{label}  {content}")
+                self._write_list_item(item)
             elif line.lstrip().startswith(">"):
                 self.inline(paragraph(self.doc.body, "Quote"), line.lstrip()[1:].lstrip())
             else:
@@ -299,6 +347,7 @@ class Book:
         run(paragraph(self.doc.body, "Title"), title)
         for i, path in enumerate(self.files):
             self.blocks(path, i)
+        # A link in the preface can point to a heading in the last appendix.
         for link, file, section in self.pending_links:
             anchor = self.section_ids.get((file, section)) or self.section_ids.get((file, slug(section)))
             if not anchor:
@@ -317,6 +366,7 @@ def export(project, title, count, layout):
     directory = project / "终稿"
     directory.mkdir(exist_ok=True)
     dest = directory / (filename + ".docx")
+    # Stage on the destination filesystem. Only a fully written and checked book replaces the previous edition.
     with tempfile.TemporaryDirectory(dir=directory) as temp:
         work = Path(temp)
         book = Book(files, work)

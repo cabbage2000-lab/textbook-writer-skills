@@ -24,9 +24,8 @@ jobs:
           if [ -z "$TAG" ]; then TAG="${{ github.ref_name }}"; fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
-      # 不指定 ref：push tag 时默认 checkout 该 tag 本身；workflow_dispatch 时默认 checkout
-      # 主分支。后者是有意的——回填历史 tag（如早于本脚本存在的 v0.1.0）需要主分支上
-      # 现存的 scripts/，CHANGELOG 的历史版本段落是累积保留的，从主分支读取内容不变。
+      # 推送 tag 时检出该 tag；手动运行时检出触发工作流时选择的 ref。
+      # 回填早于发布脚本的历史 tag 时从主分支触发，以便读取现有 scripts/ 和 CHANGELOG 中的历史版本段。
       # 不要把 ref 改回 ${{ steps.vars.outputs.tag }}，那样会导致历史 tag 回填必现
       # "No such file or directory"（已实测触发过一次，见 commit f9da55c）。
       - uses: actions/checkout@v4
@@ -37,6 +36,7 @@ jobs:
         run: python3 scripts/validate_skills.py
       - name: 提取 CHANGELOG 对应版本段
         run: python3 scripts/extract_changelog_notes.py "${{ steps.vars.outputs.version }}" > /tmp/release-notes.md
+      # GitHub Release 只发布该版本的说明。WorkBuddy 专家 ZIP 和校验文件由本地打包流程另行生成。
       - name: 创建或更新 GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

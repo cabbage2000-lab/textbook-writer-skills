@@ -51,6 +51,7 @@ class ExtractSectionTest(unittest.TestCase):
         self.assertIsNone(extract_section(SAMPLE_CHANGELOG, "9.9.9"))
 
     def test_returns_empty_string_for_heading_with_no_body(self):
+        # None 和空串都为假，只断言真假会掩盖「版本缺失」和「说明为空」两种发布错误的区别。
         text = "## [0.3.0]\n## [0.2.0]\n\nbody\n"
         self.assertEqual(extract_section(text, "0.3.0"), "")
 

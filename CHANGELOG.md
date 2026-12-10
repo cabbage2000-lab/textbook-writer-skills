@@ -6,9 +6,24 @@
 
 ### Added
 
+- `docs/` 统一作为本地内部资料，目录导航、架构图、ADR 与发布指南全部排除版本管理；公开文档不依赖该目录。
+- 本地 `docs/architecture/` 增加中英文产品实现架构总图、Word 实现链路图和专家包构建链路图，公开 README 保留实现与职责说明。
+
 - 整书定稿自动生成 `终稿/<教材名>.docx`，含书内目录、逐章正文与学生附录，兼容分离及章内答案。Markdown 项目继续用于修订和续写。
 
 - 新增独立教案技能 `textbook-lesson-plan`。从已确认的教材设计、外部教材节选或教师讲义与错题生成一课时 Markdown 教案，支持先审设计、按班情安排检测与反馈、逐题核验及材料定位。三宿主和 WorkBuddy 专家包纳入第六个技能。
+
+### Changed
+
+- Word 导出器按 Markdown 块类型组织正文渲染，素材提取器单独处理表格定位。三宿主清单共用字段一致性检查，WorkBuddy 打包器按市场资料、技能声明和包内资源分步校验。
+- 学科档案规格列明各节的主要责任方与共享读取关系。中英文流程图补入 Word 终稿，技能组合图说明教案对出题核验的复用。
+
+### Fixed
+
+- Word 素材提取为原生公式保留缺失标记并提示核对原文，避免公式静默消失。
+- Word 导出的表格扫描在相邻标题、公式、代码与提示块等新块前结束，保留其层级和内容。
+- 插图嵌入前检查 PNG 块完整性与校验值、JPEG 帧和扫描段完整性，损坏图片使导出失败并保护已有终稿。
+- 本轮在 Codex CLI 0.175.0 新会话按原始请求回归用例 2、3、15，分别通过 9/9、8/8、5/5 条断言，记录保存在本地 `evals/workspace/2026-12-10-quality-fixes/`。
 
 ## [0.8.0] - 2026-12-07
 
@@ -46,7 +61,7 @@
 ### Added
 
 - 支持作者提供现有讲义、笔记或章稿：`textbook-outline` 登记素材与章节映射，`textbook` 逐章传入相关片段，`textbook-chapter` 据此写作或修订指定章，`textbook-exercises` 可直接依据材料出题。每章回报素材使用记录，整本教材写回设计文档。
-- 新增 [素材工作流](skills/textbook/references/source-material-workflow.md) 与 [ADR 0012](docs/adr/0012-source-material-chapter-slices.md)，限定来源追溯、修订回写和输入范围；新行为用例覆盖独立出题、单章修订和整本教材素材映射。
+- 新增 [素材工作流](skills/textbook/references/source-material-workflow.md) 与 ADR 0012（本地内部记录），限定来源追溯、修订回写和输入范围；新行为用例覆盖独立出题、单章修订和整本教材素材映射。
 - 本地 Word `.docx` 可用随主 skill 分发的零依赖脚本提取正文和表格文字，并保留段落/单元格定位，供写作、修订及出题引用。
 
 ### Changed
@@ -80,7 +95,7 @@
 
 ### Added
 
-- **SkillHub（[skillhub.cn](https://skillhub.cn)）作为第四个分发渠道**——决策与被否决的替代方案见 [ADR 0011](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md)。它与前三个宿主的机制不同：元数据只从 SKILL.md frontmatter 读（`slug`/`version`/`displayName` 缺一个就拒绝发布），且一次只发一个 skill 文件夹、平台侧没有"整体安装"概念。5 个 `skills/*/SKILL.md` 各加 `slug`/`displayName`/`version`/`summary` 四个字段；`skillhub publish` 对 5 个 skill 的 `--dry-run` 本地预检全部通过（`textbook@0.6.0` 等），**2026-09-02 5 个全部上架并过审生效**（`@user_6733bad6` 命名空间；发布依赖账号实名认证与 API Token，这两步只能由人在浏览器完成，无法纳入 CI）
+- **SkillHub（[skillhub.cn](https://skillhub.cn)）作为第四个分发渠道**——决策与被否决的替代方案见 ADR 0011（本地内部记录）。它与前三个宿主的机制不同：元数据只从 SKILL.md frontmatter 读（`slug`/`version`/`displayName` 缺一个就拒绝发布），且一次只发一个 skill 文件夹、平台侧没有"整体安装"概念。5 个 `skills/*/SKILL.md` 各加 `slug`/`displayName`/`version`/`summary` 四个字段；`skillhub publish` 对 5 个 skill 的 `--dry-run` 本地预检全部通过（`textbook@0.6.0` 等），**2026-09-02 5 个全部上架并过审生效**（`@user_6733bad6` 命名空间；发布依赖账号实名认证与 API Token，这两步只能由人在浏览器完成，无法纳入 CI）
 - **`slug` 必须逐字等于目录名**，这是本轮唯一不可逆的约定。CLI 安装落盘为 `<install_root>/<slug>/`（同级目录），只有 slug 与目录名一致，仓库里 45 条 `../<skill-name>/references/xxx.md` 跨 skill 引用才解析得到；5 个 slug 上架前经查询全部未被占用，不需要加 handle 后缀。ADR 0008 的"整体安装不可拆分"在该平台无法由机制保证，降级为 5 份 `summary` 里的一句"需与其余 skill 同级安装"——这是接受该渠道的已知代价
 - `validate_skills.py` 新增 `validate_skill_versions`：把 5 个 SKILL.md 的 `version` 钉在 `.claude-plugin/plugin.json` 上。版本真相的副本因此从 5 处涨到 10 处（SkillHub 从 SKILL.md 读、其余三宿主从清单读），不锁住就会出现"清单升了、SkillHub 上还是旧版且无人报错"。配套 4 个单测（版本一致 / 单个漂移 / 缺 version / 无 skills 目录不报错），单测总数 52 → 56
 
@@ -314,7 +329,7 @@
 - skills 从 `.claude/skills/` 迁至顶层 `skills/`（标准 plugin 布局，`.claude/skills` 改为本地软链）
 - 单元测试从 8 个扩充到 20 个，覆盖全部新增校验逻辑
 - **术语更名**：UbD 五件套相关表述统一改用仓库固有的描述性叫法（原隐喻沿自调研参照的开源项目，为避免误认沿袭而更换）。属**不兼容变更**：契约字段 `UbD五件套`，`00-教材设计.md` 落盘标题「## 二、UbD 五件套（已确认）」——旧标题落盘的存量教材项目重入前需手工改标题；独立模式改称"轻量版五件套"
-- **skill 全线改名**：统一为 `textbook-` 名词族——`write-textbook` → `textbook`、`design-textbook-outline` → `textbook-outline`、`write-textbook-chapter` → `textbook-chapter`、`generate-textbook-exercises` → `textbook-exercises`（plugin 名 `textbook-writer` 不变，决策记录见 [ADR 0009](docs/adr/0009-unified-skill-naming.md)）。属**不兼容变更**：旧 skill 名不再存在，已安装用户升级后按新名触发；契约字段、`.progress.json` 与落盘布局均不变
+- **skill 全线改名**：统一为 `textbook-` 名词族——`write-textbook` → `textbook`、`design-textbook-outline` → `textbook-outline`、`write-textbook-chapter` → `textbook-chapter`、`generate-textbook-exercises` → `textbook-exercises`（plugin 名 `textbook-writer` 不变，决策记录见 ADR 0009（本地内部记录））。属**不兼容变更**：旧 skill 名不再存在，已安装用户升级后按新名触发；契约字段、`.progress.json` 与落盘布局均不变
 - **evals 用例 4/5 职责拆分**：eval 4 收窄为只验证中断-续写机制（写 1 章→中断→续 2 章即可判定，耗时从数小时降到 ~40-60 分钟），不再要求写完整本教材；「整本书写完 + 阶段 5 自检 + 交付摘要」的验收职责移交 eval 5。目的是让日常迭代改动契约时不必每次都陪跑一整本书的写作时间。详见 [evals/README.md](evals/README.md)；此前 2026-07-14 记录的 eval 4 通过结果对应收窄前的旧定义，已按新定义重新跑过（见下方 Eval 验收）
 
 ### Fixed

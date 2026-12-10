@@ -125,7 +125,7 @@ Three hosts are supported: Claude Code, Codex, and WorkBuddy.
 
 The **Textbook Writer** expert includes all six skills and subject profiles. Run `python3 scripts/package_workbuddy_expert.py` from the repository root to build the expert ZIP and its checksum locally.
 Upload `dist/workbuddy-expert/textbook-writer-expert-0.9.0.zip` through the WorkBuddy **Expert (Agent)** entry.
-See the [publishing guide](docs/workbuddy-publishing.md) for bilingual metadata, the avatar, checksums, and host acceptance checks.
+Expert metadata, the avatar and routing configuration are maintained in `packaging/workbuddy/`. Use the [packaging script](scripts/package_workbuddy_expert.py) to build the bundle.
 WorkBuddy platform submission and runtime verification are pending.
 
 ### Installation
@@ -333,15 +333,29 @@ Run behavioral cases in fresh sessions and judge each assertion against the actu
 
 ## How it works
 
-Two diagrams, two viewpoints. Start from the author's seat: you say one sentence, it walks the five steps for you, stopping twice to wait for your call — and every finished chapter is saved, so a break costs you nothing.
+### Product implementation overview
 
-![The author confirms the UbD design and chapter plan at two separate stops. Each chapter uses its outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional source excerpts. The profile determines how each answer is checked. A new book includes a preface, design, chapters, glossary, separate answers in 98-参考答案.md and a performance task with its rubric in 99-表现性任务.md.](images/how-it-works.en.svg)
+The host loads six sibling Markdown skills and their references. The main workflow coordinates the textbook and its progress. Independent entries handle outlining, chapters, exercises, workspace setup and lesson planning, while the host runs material extraction, answer checks and Word export as needed.
 
-Switching to the skill's-eye view, here is how the work divides, who calls whom, and the three hard constraints — one orchestrator skill drives three sub-skills, with two independent entries for workspace setup and classroom lesson planning.
+The outline skill saves design drafts, the chapter skill writes chapter files, and the main workflow coordinates shared records, the preface and the performance task. `textbook` owns progress-state access. Standalone exercises return items and verification records directly. The authoritative definitions specify handoffs and shared readers. [Handoff contract](skills/textbook/references/handoff-contract.md) · [Subject-profile specification](skills/textbook/references/subject-profile-spec.md) · [Main workflow](skills/textbook/SKILL.md) · [Lesson entry](skills/textbook-lesson-plan/SKILL.md)
 
-![textbook manages the five stages and .progress.json. textbook-outline saves drafts and waits for two separate author approvals. textbook-chapter receives the chapter number, title, outline slice, UbD elements, glossary, previous summary, subject profile, answer layout and optional excerpts. It calls textbook-exercises for per-question verification and returns the chapter file path, new terms and symbols, actual Bloom tags, independent exercise answers and source-use records. textbook applies handoff-contract.md. textbook-init prepares the workspace separately. textbook-lesson-plan prepares lessons from chapters or teacher materials.](images/skill-composition.en.svg)
+### Author workflow and skill collaboration
 
-The foundation in that diagram, [handoff-contract.md](skills/textbook/references/handoff-contract.md), is the **single authoritative definition for the whole project**: handoff contracts between stages, the on-disk layout of a textbook project, the `.progress.json` state machine and its re-entry rules. All six skills reference it, and contract field names match word for word up and down the chain. That is also why the six skills must be installed together: they reference each other by relative path, so omitting one breaks the links.
+The author supplies a writing request. The workflow scopes the book, defines UbD outcomes, plans chapters, writes each chapter and reviews the final edition. Outcomes and chapter planning each require explicit author approval. Finished chapters are saved immediately, and progress supports resuming later.
+
+`textbook` delegates outlining and chapter writing. Chapter and lesson entries call `textbook-exercises` to generate and verify questions. `textbook-init` independently prepares the workspace and hands over the directory with next-step instructions.
+
+All six skills follow [handoff-contract.md](skills/textbook/references/handoff-contract.md), the **single authoritative definition for the whole project** of handoff fields, textbook project files, the `.progress.json` state machine and recovery rules. Contract field names match throughout the workflow. The six skills reference each other by relative path and must be installed together.
+
+### Implementation and build paths
+
+Bundled Python scripts extract Word material and export the final edition. Hosts with reliable Word extraction follow the same source-registration and chapter-slicing rules.
+
+Start with the extractor and source workflow when changing material ingestion. Follow the exporter into the math and document modules when changing the Word edition. [Extractor](skills/textbook/references/extract_docx.py) · [Source workflow](skills/textbook/references/source-material-workflow.md) · [Exporter](skills/textbook/scripts/export_docx.py) · [Math module](skills/textbook/scripts/word_math.py) · [Document module](skills/textbook/scripts/word_document.py)
+
+Git selects tracked resource paths, the builder reads current worktree bytes, and the archive preserves the six sibling skills and Word module imports.
+
+Track new runtime resources before checking the actual ZIP contents and extracted paths. [Builder](scripts/package_workbuddy_expert.py) · [Validator](scripts/validate_skills.py) · [Bundle integration tests](tests/test_workbuddy_expert.py)
 
 ## Milestones and acceptance status
 
@@ -349,14 +363,14 @@ The foundation in that diagram, [handoff-contract.md](skills/textbook/references
 | --- | --- | --- | --- |
 | M1 | Skeleton: 4 skills + 6 references + validation | — | ✅ Done (including 3 behavioral smoke tests) |
 | M2 | Outline skill clears both gates on a real subject | [eval 1](evals/evals.json) | ✅ Passed (6/6 assertions, 2026-08-03, including performance-task rubrics) |
-| M3 | Chapter + exercise skills working | [eval 2, 3](evals/evals.json) | ✅ Passed (7/7 and 5/5 assertions, 2026-08-03) |
+| M3 | Chapter + exercise skills working | [eval 2, 3](evals/evals.json) | ✅ Historical pass (7/7 and 5/5, 2026-08-03). Fresh Codex CLI 0.175.0 sessions passed the current 9/9 and 8/8 assertions on 2026-12-10. |
 | M4 | Orchestrator interrupt-and-resume (state machine locates the resume point) | [eval 4](evals/evals.json) | ✅ Passed (3/3 assertions, 2026-08-03; the finished chapter's SHA-1 was byte-identical across the interruption) |
 | M5 | Second subject written end to end (including stage 5 self-check and delivery summary), proving it isn't overfitted | [eval 5](evals/evals.json) | ✅ Passed (8/8 assertions, 2026-08-03; the first run surfaced a "26 of 80 exercises missing their verification line" defect — after the fix, the re-run produced 11 chapters and 85 exercises with zero omissions) |
 | M6 | Working-directory setup skill (textbook-init): plan and create single-book / multi-textbook directories | [eval 6](evals/evals.json) | ✅ Passed (6/6 assertions, 2026-08-03; must be run outside this repository) |
 | M7 | Subject-profile layer: one core, pluggable profiles, run through on a non-STEM subject | [eval 7, 8](evals/evals.json) | ✅ Passed (eval 7: 6/6 + eval 8: 7/7, 2026-08-04) — on the outline side the profile routed correctly with no STEM residue in question types or verbs and a self-consistent gradient matrix; on the chapter side, with no sources supplied, all three unverifiable citations took the documented fallback and were never quoted verbatim, and the citation ledger landed. Also the first eval coverage of the gate revision branch |
 | M8 | Mixed-verifiability profile (`economics`): recomputation and source-checking coexisting inside one book | [eval 9, 10](evals/evals.json) | ⏳ Pending (profile and case definitions are in the repo, first two defense layers green; what it tests is that a third verification mode fits with zero core changes) |
 | M9 | Reader-facing book parts: independent-exercise answers split out into `98-参考答案.md`, a reader-facing front page `00-前言.md`, student-facing objectives opening each chapter and a self-check closing it | [eval 3, 4, 5](evals/evals.json) | ⏳ Pending (first two defense layers green; the answer split is judged by eval 4, which walks the full orchestration chain, and the front page plus the three-column coverage matrix by eval 5, which writes a whole book) |
-| M10 | Source-based exercises, revision, chapter mapping and Word locators | [Cases 11–15](evals/evals.json) | For 0.7.0, Codex passed 11, 12 and 15. Case 13 reached the second gate. Its final save and case 14’s complete first-chapter handoff await acceptance. [Version verification records](CHANGELOG.md) |
+| M10 | Source-based exercises, revision, chapter mapping and Word locators | [Cases 11–15](evals/evals.json) | For 0.7.0, Codex passed 11, 12 and 15. A fresh Codex CLI 0.175.0 session passed case 15 at 5/5 on 2026-12-10. Case 13’s final save and case 14’s complete first-chapter handoff await acceptance. [Version verification records](CHANGELOG.md) |
 | M11 | Chapter and book reviews of objective–exercise alignment | [Cases 19 and 20](evals/evals.json) | All seven assertions passed in Codex on 2026-12-07, including incorrect self-check references, partially assessed objectives and objectives revisited across chapters. |
 | M12 | Lesson plans from textbook chapters or teacher materials | [Cases 21–24](evals/evals.json) | Four cases passed in independent Codex sessions on 2026-12-10. Five lesson plans had the requested duration and all 18 embedded Python checks passed on replay. |
 
@@ -366,11 +380,11 @@ Per-assertion evidence (assertions, artifacts, verdicts) lives in `evals/workspa
 
 ## Repository layout
 
-Five areas: `skills/` (the 6 skills themselves, each with a `references/` knowledge base — UbD guide, Bloom verb tables, chapter template, prose style guide, exercise verification rules, performance-task rubrics, workspace layout, plus the subject-profile spec and the pluggable profiles under `profiles/`: everything that varies by subject — question types, verification methods, cognitive verbs, in-chapter section structure — lives there, so supporting a new subject family means adding one profile file); three distribution-manifest directories `.claude-plugin/`, `.codex-plugin/` and `.codebuddy-plugin/` (Codex's marketplace manifest additionally lives in `.agents/plugins/`, which makes the repository itself a one-command-install marketplace on all three hosts); [AGENTS.md](AGENTS.md) (the in-repo entry point for hosts that don't auto-load skill frontmatter — usable with no installation at all); [evals/](evals/README.md) (behavioral test cases: prompt + objective assertions; case definitions are versioned, run artifacts are not); and `scripts/` + `tests/` (the structural validation script and its unit tests, zero third-party dependencies, Python 3.10+ standard library).
+Main directories and entry points: `skills/` (the 6 skills themselves, each with a `references/` knowledge base — UbD guide, Bloom verb tables, chapter template, prose style guide, exercise verification rules, performance-task rubrics, workspace layout, plus the subject-profile spec and the pluggable profiles under `profiles/`: everything that varies by subject — question types, verification methods, cognitive verbs, in-chapter section structure — lives there, so supporting a new subject family means adding one profile file); three distribution-manifest directories `.claude-plugin/`, `.codex-plugin/` and `.codebuddy-plugin/` (Codex's marketplace manifest additionally lives in `.agents/plugins/`, which makes the repository itself a one-command-install marketplace on all three hosts); [AGENTS.md](AGENTS.md) (the in-repo entry point for hosts that don't auto-load skill frontmatter — usable with no installation at all); [evals/](evals/README.md) (behavioral test cases: prompt + objective assertions; case definitions are versioned, run artifacts are not); and `scripts/` + `tests/` (the structural validation script and its unit tests, zero third-party dependencies, Python 3.10+ standard library).
 
 ## Contributing
 
-To develop or customize this, start with [CONTRIBUTING.md](CONTRIBUTING.md): the blast radius of a change (`handoff-contract.md` moves all 6 skills), the definition of done for a skill change (structural validation → unit tests → re-run the affected eval cases per the mapping table → update CHANGELOG), the conventions for writing a skill, the checklist for adding one, and the release process. Architecture decision summaries are in [docs/adr/](docs/adr/README.md); version history is in [CHANGELOG.md](CHANGELOG.md). For working inside this repository, see the symlink setup at the end of "Quick start" above.
+To develop or customize this, start with [CONTRIBUTING.md](CONTRIBUTING.md): the blast radius of a change (`handoff-contract.md` moves all 6 skills), the definition of done for a skill change (structural validation → unit tests → re-run the affected eval cases per the mapping table → update CHANGELOG), the conventions for writing a skill, the checklist for adding one, and the release process. Version history is in [CHANGELOG.md](CHANGELOG.md). For working inside this repository, see the symlink setup at the end of "Quick start" above.
 
 ## License
 

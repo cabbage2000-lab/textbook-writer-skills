@@ -128,7 +128,7 @@ python3 scripts/package_workbuddy_expert.py
 ```
 
 生成 `dist/workbuddy-expert/textbook-writer-expert-0.9.0.zip`，用于 WorkBuddy 开放平台的**专家（Agent）**入口。
-双语市场资料、头像、校验清单与上传后验收说明见 [专家包发布指南](docs/workbuddy-publishing.md)。
+专家包的市场资料、头像与路由配置维护在 `packaging/workbuddy/`，构建入口为[打包脚本](scripts/package_workbuddy_expert.py)。
 WorkBuddy 开放平台上传与宿主实测仍待完成。
 
 ### 安装
@@ -252,7 +252,7 @@ Codex 换 `~/.codex/skills`，WorkBuddy 换 `~/.workbuddy/skills`；只在单个
 >
 > **和上面两条路选一条就行**，别对同一个宿主混用——混用可能装出重复的技能。
 
-本仓库清单版本为 **v0.9.0**。仓库记录了 v0.6.0 从 SkillHub 安装后的内容比对，以及 v0.7.0 的本地发布预检。[分发决策](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md) · [版本验证记录](CHANGELOG.md)
+本仓库清单版本为 **v0.9.0**。仓库记录了 v0.6.0 从 SkillHub 安装后的内容比对，以及 v0.7.0 的本地发布预检。[版本验证记录](CHANGELOG.md)
 
 想在本仓库内开发或改着试跑，clone 后执行一次，把 `skills/` 软链为项目级 skills 目录（`.claude/` 已 gitignore，不入库）：
 
@@ -361,15 +361,29 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 
 ## 工作原理
 
-两张图，两个视角。先从作者视角看一遍：你说一句话，它替你走完五步，其中两处会停下来等你点头，写完的章即时存盘、断了能续——
+### 产品实现总览
 
-![作者确定教学定位，先后确认 UbD 五件套和章节规划。每章采用本章大纲、UbD 要素、术语表、前章小结、学科档案、答案排版与可选的本章素材，按学科档案逐题核验。新书默认分离答案，交付目录含 00-前言.md、00-教材设计.md、逐章正文、术语表.md、98-参考答案.md 和含评分标准的 99-表现性任务.md。](images/how-it-works.svg)
+产品由宿主加载六个同级 Markdown 技能及参考资料执行。主流程负责教材编排和进度，独立入口承接大纲设计、单章、出题、目录初始化与备课，宿主按需运行素材提取、题目核验和 Word 导出工具。
 
-换到 skill 视角，分工、调用与三条硬约束是这样的——1 个主 skill 调度 3 个子 skill，两个独立入口分别用于规划工作目录和编写课时教案。
+设计草案由大纲技能保存，章稿由单章技能写入，共享记录、前言和表现性任务由主流程协调。进度文件的读写归 `textbook`，独立出题直接回传题目及验证记录。各模块的输入输出与共享读取关系可从权威定义核对。[交接契约](skills/textbook/references/handoff-contract.md) · [学科档案规格](skills/textbook/references/subject-profile-spec.md) · [主流程](skills/textbook/SKILL.md) · [备课入口](skills/textbook-lesson-plan/SKILL.md)
 
-![textbook 管理五阶段和 .progress.json。textbook-outline 保存两个阶段的草案并分别等待作者确认。textbook-chapter 接收章号、标题、大纲切片、UbD 要素、术语表、前章小结、学科档案、答案排版与可选素材，调用 textbook-exercises 按档案逐题核验。它回传章文件路径、术语和符号增量、实际 Bloom 标注、独立习题答案及素材使用记录。主流程按 handoff-contract.md 回写，textbook-init 单独规划工作目录，textbook-lesson-plan 从教材或教师材料独立备课。](images/skill-composition.svg)
+### 作者流程与技能协作
 
-图中作为地基的 [handoff-contract.md](skills/textbook/references/handoff-contract.md)，是阶段间交接契约、教材项目落盘布局、`.progress.json` 状态机与重入规则的**全项目唯一权威定义**——6 个 skill 一律引用它，契约字段名上下游逐字一致。这也是 6 个 skill 必须整体安装的原因：它们以相对路径互相引用，漏装一个就断链。
+作者提出写作需求后，流程依次完成教学定位、UbD 预期结果、章节规划、逐章写作和审核定稿。预期结果与章节规划分别等待作者明确确认，完成的章即时保存，后续可从进度续写。
+
+`textbook` 委托大纲和章节写作，章节与教案入口调用 `textbook-exercises` 生成并核验题目。`textbook-init` 独立规划工作目录，交付目录和下一步指引。
+
+6 个 skill 共同遵循 [handoff-contract.md](skills/textbook/references/handoff-contract.md)，它是阶段间交接契约、教材项目落盘布局、`.progress.json` 状态机与重入规则的**全项目唯一权威定义**，契约字段名上下游逐字一致。6 个 skill 以相对路径互相引用，必须整体安装。
+
+### 代码与构建链路
+
+随包 Python 脚本负责 Word 素材提取与终稿导出。宿主已有可靠的 Word 提取能力时，沿相同的素材登记与按章切片规则接入。
+
+维护素材读取时从提取器与素材工作流定位，维护终稿转换时沿导出器进入公式模块和文档写入模块。[提取器](skills/textbook/references/extract_docx.py) · [素材工作流](skills/textbook/references/source-material-workflow.md) · [导出器](skills/textbook/scripts/export_docx.py) · [公式模块](skills/textbook/scripts/word_math.py) · [文档模块](skills/textbook/scripts/word_document.py)
+
+专家包构建器用 Git 选择受跟踪资源的路径，读取当前工作区字节，并在包内保留六技能的同级布局与 Word 模块导入关系。
+
+新增运行资源须先纳入版本管理，再检查实际 ZIP 的内容和解压路径。[构建器](scripts/package_workbuddy_expert.py) · [校验器](scripts/validate_skills.py) · [专家包集成测试](tests/test_workbuddy_expert.py)
 
 ## 里程碑与验收状态
 
@@ -377,14 +391,14 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 | --- | --- | --- | --- |
 | M1 | 骨架搭建：4 skill + 6 references + 校验 | — | ✅ 完成（含 3 项行为冒烟测试） |
 | M2 | 大纲 skill 用真实学科跑通双 gate | [eval 1](evals/evals.json) | ✅ 通过（6/6 断言，2026-08-03，含表现性任务评价标准） |
-| M3 | 单章 + 例题 skill 跑通 | [eval 2, 3](evals/evals.json) | ✅ 通过（7/7 与 5/5 断言，2026-08-03） |
+| M3 | 单章 + 例题 skill 跑通 | [eval 2, 3](evals/evals.json) | ✅ 历史通过（7/7 与 5/5，2026-08-03）。2026-12-10 在 Codex CLI 0.175.0 新会话回归，按当前断言分别通过 9/9、8/8。 |
 | M4 | 主 skill 中断-续写机制验证（状态机正确定位续点） | [eval 4](evals/evals.json) | ✅ 通过（3/3 断言，2026-08-03，续写前后章文件 SHA-1 逐字节一致） |
 | M5 | 第二学科端到端写完整本教材（含阶段 5 自检与交付摘要），验证不过拟合 | [eval 5](evals/evals.json) | ✅ 通过（8/8 断言，2026-08-03；首跑发现「26/80 题缺验证状态行」缺陷，修复后重跑 11 章 85 题零漏标） |
 | M6 | 工作目录初始化 skill（textbook-init）：规划并创建单本/多教材工作目录 | [eval 6](evals/evals.json) | ✅ 通过（6/6 断言，2026-08-03，须在本仓库外运行） |
 | M7 | 学科档案层：同一套内核 + 可插拔档案，跑通非 STEM 学科 | [eval 7, 8](evals/evals.json) | ✅ 通过（eval 7 6/6 + eval 8 7/7，2026-08-04）：大纲侧档案路由正确、题型与动词无 STEM 残留、梯度矩阵算术自洽；单章侧无史料时三处引文全部走降级路径、不逐字引用，引文台账落地。另首次覆盖 gate 修改分支 |
 | M8 | 混合可验证学科档案（`economics`）：复算与核对来源两类手段在同一本教材内并存 | [eval 9, 10](evals/evals.json) | ⏳ 待跑（档案与用例定义已入库，前两道防线通过；档案层验证的是内核零改动就能容纳第三种验证形态） |
 | M9 | 使用者侧成书要件：独立习题答案分离到 `98-参考答案.md`、读者向前页 `00-前言.md`、章首学生版学习目标与章末自检 | [eval 3, 4, 5](evals/evals.json) | ⏳ 待跑（前两道防线通过；答案分离的验收压在走完整调度链的 eval 4，前页与三列覆盖矩阵压在整本书的 eval 5） |
-| M10 | 素材驱动的出题、修订、章节映射和 Word 定位 | [用例 11–15](evals/evals.json) | 0.7.0 的 Codex 记录中，11、12、15 通过。13 已走到第二个停点，最终落盘及 14 的完整首章链路待验。[版本验证记录](CHANGELOG.md) |
+| M10 | 素材驱动的出题、修订、章节映射和 Word 定位 | [用例 11–15](evals/evals.json) | 0.7.0 的 Codex 记录中，11、12、15 通过。2026-12-10 在 Codex CLI 0.175.0 新会话回归用例 15，通过 5/5。13 最终落盘及 14 的完整首章链路待验。[版本验证记录](CHANGELOG.md) |
 | M11 | 单章与全书的学习目标、习题对齐检查 | [用例 19、20](evals/evals.json) | 2026-12-07 在 Codex 复核 7 项断言通过，包括自测错指、复合目标只检验了一部分、跨章覆盖去重。 |
 | M12 | 从教材章节或教师材料备一节课，按班情设计活动、检测和反馈 | [用例 21–24](evals/evals.json) | 2026-12-10 在 Codex 独立会话通过四项用例，共生成五份教案，复核课时并重跑 18 段答案验证代码。 |
 
@@ -394,11 +408,11 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 
 ## 仓库结构
 
-五区：`skills/`（6 个 skill 主体，各自 `references/` 存放知识底座——UbD 指南、Bloom 动词表、章节模板、文体规范、例题验证规范、表现性任务评价标准、工作目录布局，以及学科档案规格与 `profiles/` 下的可插拔档案：随学科变化的题型集、验证手段、认知动词、章内段义都收在那里，支持新学科门类 = 加一份档案）；三个分发清单目录 `.claude-plugin/`、`.codex-plugin/`、`.codebuddy-plugin/`（Codex 的 marketplace 清单另在 `.agents/plugins/`，让仓库自身成为三宿主都能一键装的插件市场）；[AGENTS.md](AGENTS.md)（不自动加载 skill frontmatter 的宿主在仓库内的入口指路文件，免安装可用）；[evals/](evals/README.md)（行为测试用例：prompt + 客观断言，用例定义入库、运行产物不入库）；`scripts/` + `tests/`（结构校验脚本及其单元测试，零第三方依赖，Python 3.10+ 标准库）。
+主要目录与入口：`skills/`（6 个 skill 主体，各自 `references/` 存放知识底座——UbD 指南、Bloom 动词表、章节模板、文体规范、例题验证规范、表现性任务评价标准、工作目录布局，以及学科档案规格与 `profiles/` 下的可插拔档案：随学科变化的题型集、验证手段、认知动词、章内段义都收在那里，支持新学科门类 = 加一份档案）；三个分发清单目录 `.claude-plugin/`、`.codex-plugin/`、`.codebuddy-plugin/`（Codex 的 marketplace 清单另在 `.agents/plugins/`，让仓库自身成为三宿主都能一键装的插件市场）；[AGENTS.md](AGENTS.md)（不自动加载 skill frontmatter 的宿主在仓库内的入口指路文件，免安装可用）；[evals/](evals/README.md)（行为测试用例：prompt + 客观断言，用例定义入库、运行产物不入库）；`scripts/` + `tests/`（结构校验脚本及其单元测试，零第三方依赖，Python 3.10+ 标准库）。
 
 ## 贡献
 
-想参与开发或二次定制，先读 [CONTRIBUTING.md](CONTRIBUTING.md)：改动的影响半径（`handoff-contract.md` 牵动全部 6 个 skill）、修改 skill 的完成标准（结构校验 → 单元测试 → 按映射表重跑受影响的 evals 用例 → 更新 CHANGELOG）、写 skill 的规范、新增 skill 清单与发版流程。架构决策摘要见 [docs/adr/](docs/adr/README.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)。在本仓库内开发的软链装法见上面「快速开始」末尾。
+想参与开发或二次定制，先读 [CONTRIBUTING.md](CONTRIBUTING.md)：改动的影响半径（`handoff-contract.md` 牵动全部 6 个 skill）、修改 skill 的完成标准（结构校验 → 单元测试 → 按映射表重跑受影响的 evals 用例 → 更新 CHANGELOG）、写 skill 的规范、新增 skill 清单与发版流程。版本记录见 [CHANGELOG.md](CHANGELOG.md)。在本仓库内开发的软链装法见上面「快速开始」末尾。
 
 ## 许可
 

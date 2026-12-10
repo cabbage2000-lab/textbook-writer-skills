@@ -28,6 +28,7 @@ def extract_section(changelog_text: str, version: str) -> str | None:
     start = m.end()
     next_heading = ANY_VERSION_HEADING_RE.search(changelog_text, pos=start)
     end = next_heading.start() if next_heading else len(changelog_text)
+    # 保留空串，供发布命令分别报告「标题下没有说明」和「找不到这个版本」。
     return changelog_text[start:end].strip()
 
 

@@ -4,6 +4,10 @@
 
 它是**未安装时的兜底路径**：已按 README「快速开始」装了插件（`codex plugin add textbook-writer@textbook-writer-skills`）或把 `skills/` 复制进宿主 skills 目录的，宿主会自行加载 6 个 skill，不必依赖本文件的路由表；在本仓库目录里直接开干、什么都没装时，按本文件走同样成立。
 
+## 本地内部资料
+
+`docs/` 下全部为内部资料，包括架构图、ADR、发布指南、PRD、调研与质检报告。该目录整体由 Git 忽略，不得将其加入版本管理、GitHub 源码或发布附件。公开 README 使用仓库内可分发的技能与脚本作为引用入口。
+
 ## 这是什么
 
 本仓库是一套以 UbD 逆向设计为内核的教材写作 skill 组合（学科无关内核 + 可插拔学科档案，内置 `stem`、`humanities`、`economics` 三份）：1 个主 skill（`textbook`）编排 3 个子 skill，驱动"教学定位 → UbD 预期结果 gate → 章节树 gate → 逐章写作 → 审核定稿"五阶段流程；两个独立入口分别规划工作目录（`textbook-init`）和从教材或教师材料编写课时教案（`textbook-lesson-plan`）。6 个 skill 是一个整体组合，跨 skill 以相对路径互相引用，需整体使用，不得只启用其中一个而忽略其余。
@@ -35,7 +39,7 @@
 
 ## WorkBuddy 开放平台打包与上传经验（2026-11-05）
 
-适用于用户要求制作、更新或上传 WorkBuddy 专家包时。来自本仓库与 `paper-tutor-skills` 的近期打包实践及官方规范核对；**当前证据是本地打包与测试通过，不是平台上传、审核或上线成功**。完整操作与宿主验收清单见 [发布指南](docs/workbuddy-publishing.md)，此处保留后续执行时容易踩坑的约定。
+适用于用户要求制作、更新或上传 WorkBuddy 专家包时。来自本仓库与 `paper-tutor-skills` 的近期打包实践及官方规范核对；**当前证据是本地打包与测试通过，不是平台上传、审核或上线成功**。完整操作与宿主验收清单保存在本地内部资料 `docs/guides/workbuddy-publishing.md`，此处保留后续执行时容易踩坑的约定。
 
 ### 先区分分发入口
 

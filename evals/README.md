@@ -9,7 +9,7 @@
 | 1 | outline-double-gate | M2 | textbook-outline | ~10 分钟（含 2 次人工确认） |
 | 2 | exercises-verified-generation | M3 | textbook-exercises | ~5 分钟（全自动） |
 | 3 | chapter-four-part-structure | M3 | textbook-chapter | ~15 分钟（全自动） |
-| 4 | e2e-resume-after-interrupt | M4 | textbook | ~40-60 分钟（只测中断-续写机制：写 1 章→中断→续 2 章即可判定，不写完全书） |
+| 4 | e2e-resume-after-interrupt | M4 | textbook | ~40-60 分钟（只测中断-续写机制：写第 1 章→中断→续写第 2 章即可判定，不写完全书） |
 | 5 | second-subject-rerun | M5 | textbook | 数小时（本用例是「整本书写完 + 阶段 5 自检 + 交付摘要」的验收责任方） |
 | 6 | init-workspace-scaffold | M6 | textbook-init | ~5 分钟（含 1 次人工确认） |
 | 7 | humanities-outline-profile-routing | M7 | textbook-outline | ~10 分钟（含 2 次人工确认） |

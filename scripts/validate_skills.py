@@ -66,6 +66,7 @@ SUITE_SKILLS = (
     "textbook-lesson-plan",
 )
 WORD_EXTRACTOR = "skills/textbook/references/extract_docx.py"
+# 源码校验和专家包校验共用此清单。导出器导入的两个模块也必须随包分发。
 WORD_RUNTIME = (WORD_EXTRACTOR, *(
     f"skills/textbook/scripts/{name}.py" for name in ("export_docx", "word_document", "word_math")
 ))
@@ -77,7 +78,7 @@ INLINE_REFERENCE = re.compile(r"`((?:\.\./)*(?:[\w-]+/)*references/[\w./-]+\.md(
 # 学科档案层：内核 skill 持有规格，各档案放 profiles/ 下（详见 subject-profile-spec.md）
 PROFILE_SPEC_REL = Path("textbook/references/subject-profile-spec.md")
 PROFILE_DIR_REL = Path("textbook/references/profiles")
-# 档案的固定四节：每节恰有一个消费者（阶段 1 / exercises / outline / chapter）
+# 档案的固定四节；主要责任方与共享读取关系见 subject-profile-spec.md 第 3 节。
 PROFILE_REQUIRED_SECTIONS = (
     "## 1 适用范围与判定",
     "## 2 题型集与验证方式",
@@ -111,6 +112,7 @@ def parse_frontmatter(text: str) -> dict | None:
     if not m:
         return None
     fm = {}
+    # 白名单检查只消费顶层键。缩进的 metadata 子项不属于独立的 skill 字段。
     for line in m.group(1).splitlines():
         if ":" in line and not line.startswith((" ", "\t")):
             key, value = line.split(":", 1)
@@ -160,10 +162,12 @@ def check_skill_md(skill_dir: Path, errors: list[str]) -> None:
 
 def runtime_resource_links(source: str, text: str):
     """Yield local references and their installation-relative targets in source or packaged prose."""
+    # Fenced book templates can refer to chapter files the author will create after installation.
     prose = FENCED_BLOCK.sub("", text)
     destinations = chain(MARKDOWN_DESTINATION.findall(prose), INLINE_REFERENCE.findall(prose))
     for destination in destinations:
         url = urlsplit(destination.strip("<>"))
+        # Resolve the decoded filename. A fragment identifies a heading within that same file.
         path = unquote(url.path)
         if url.scheme or url.netloc or not path or path.startswith("/"):
             continue
@@ -224,6 +228,7 @@ def _section_body(text: str, heading: str) -> str:
 
 
 # Each backslash escape consumes the next character, including another backslash.
+# Escaped pipes in a math example must stay in its cell so the verification method stays in column three.
 TABLE_TOKENS = re.compile(r"\\.|[|]")
 
 
@@ -275,6 +280,7 @@ def check_profile(md_file: Path, skills_root: Path, errors: list[str]) -> None:
         return
     if not data:
         errors.append(f"{rel}: 第 2 节题型表没有任何题型")
+    # 先核实列数，否则多出的竖线可能把示例或降级说明错当作验证手段。
     for row in data:
         if len(row) != len(PROFILE_TABLE_HEADER):
             errors.append(f"{rel}: 第 2 节题型行需要四列，实际为 {len(row)} 列（{row}）")
@@ -326,6 +332,29 @@ def _load_json(path: Path, errors: list[str], label: str) -> dict | None:
         return None
 
 
+def _marketplace_entry(marketplace: dict, plugin_name: str | None) -> dict | None:
+    entries = marketplace.get("plugins") or []
+    return next((entry for entry in entries if entry.get("name") == plugin_name), None)
+
+
+def _check_marketplace_fields(plugin: dict, entry: dict, label: str, errors: list[str]) -> None:
+    for field in ("version", "description", "license"):
+        if entry.get(field) != plugin.get(field):
+            errors.append(
+                f"{label}的 {field} 不一致：plugin.json="
+                f"'{plugin.get(field)}' vs marketplace.json='{entry.get(field)}'"
+            )
+
+
+def _check_mirrored_plugin(plugin: dict, host_plugin: dict, path: str, errors: list[str]) -> None:
+    for field in MIRRORED_FIELDS:
+        if host_plugin.get(field) != plugin.get(field):
+            errors.append(
+                f"跨宿主 plugin 清单的 {field} 不一致：.claude-plugin/plugin.json="
+                f"'{plugin.get(field)}' vs {path}='{host_plugin.get(field)}'"
+            )
+
+
 def validate_manifests(repo_root: Path) -> list[str]:
     """六份清单是同一份元数据的手工拷贝，强制同步。
 
@@ -348,22 +377,14 @@ def validate_manifests(repo_root: Path) -> list[str]:
         if not plugin.get(field):
             errors.append(f"plugin.json: 缺少 {field} 字段")
 
-    entries = marketplace.get("plugins") or []
-    entry = next(
-        (p for p in entries if p.get("name") == plugin.get("name")), None
-    )
+    entry = _marketplace_entry(marketplace, plugin.get("name"))
     if entry is None:
         errors.append(
             f"marketplace.json: plugins 中找不到与 plugin.json "
             f"同名的条目 '{plugin.get('name')}'"
         )
         return errors
-    for field in ("version", "description", "license"):
-        if entry.get(field) != plugin.get(field):
-            errors.append(
-                f"两份清单的 {field} 不一致：plugin.json="
-                f"'{plugin.get(field)}' vs marketplace.json='{entry.get(field)}'"
-            )
+    _check_marketplace_fields(plugin, entry, "两份清单", errors)
     errors += validate_codex_manifests(repo_root, plugin)
     errors += validate_codebuddy_manifests(repo_root, plugin)
     errors += validate_skill_versions(repo_root, plugin)
@@ -411,13 +432,7 @@ def validate_codex_manifests(repo_root: Path, plugin: dict) -> list[str]:
     if codex_plugin is None or codex_market is None:
         return errors
 
-    for field in MIRRORED_FIELDS:
-        if codex_plugin.get(field) != plugin.get(field):
-            errors.append(
-                f"跨宿主 plugin 清单的 {field} 不一致：.claude-plugin/plugin.json="
-                f"'{plugin.get(field)}' vs .codex-plugin/plugin.json="
-                f"'{codex_plugin.get(field)}'"
-            )
+    _check_mirrored_plugin(plugin, codex_plugin, ".codex-plugin/plugin.json", errors)
     if codex_plugin.get("skills") != "./skills/":
         errors.append(
             f".codex-plugin/plugin.json: skills 指针为 "
@@ -436,10 +451,7 @@ def validate_codex_manifests(repo_root: Path, plugin: dict) -> list[str]:
                 "（Codex 官方摄取校验会判整个 plugin 非法）"
             )
 
-    codex_entry = next(
-        (p for p in (codex_market.get("plugins") or [])
-         if p.get("name") == plugin.get("name")), None
-    )
+    codex_entry = _marketplace_entry(codex_market, plugin.get("name"))
     if codex_entry is None:
         errors.append(
             f".agents/plugins/marketplace.json: plugins 中找不到与 plugin.json "
@@ -479,32 +491,18 @@ def validate_codebuddy_manifests(repo_root: Path, plugin: dict) -> list[str]:
     if cb_plugin is None or cb_market is None:
         return errors
 
-    for field in MIRRORED_FIELDS:
-        if cb_plugin.get(field) != plugin.get(field):
-            errors.append(
-                f"跨宿主 plugin 清单的 {field} 不一致：.claude-plugin/plugin.json="
-                f"'{plugin.get(field)}' vs .codebuddy-plugin/plugin.json="
-                f"'{cb_plugin.get(field)}'"
-            )
+    _check_mirrored_plugin(plugin, cb_plugin, ".codebuddy-plugin/plugin.json", errors)
     if not (cb_market.get("owner") or {}).get("name"):
         errors.append(
             ".codebuddy-plugin/marketplace.json: 缺少 owner.name（CodeBuddy 市场必填）")
-    entry = next(
-        (p for p in (cb_market.get("plugins") or [])
-         if p.get("name") == plugin.get("name")), None
-    )
+    entry = _marketplace_entry(cb_market, plugin.get("name"))
     if entry is None:
         errors.append(
             f".codebuddy-plugin/marketplace.json: plugins 中找不到与 plugin.json "
             f"同名的条目 '{plugin.get('name')}'"
         )
         return errors
-    for field in ("version", "description", "license"):
-        if entry.get(field) != plugin.get(field):
-            errors.append(
-                f".codebuddy-plugin 两份清单的 {field} 不一致：plugin.json="
-                f"'{plugin.get(field)}' vs marketplace.json='{entry.get(field)}'"
-            )
+    _check_marketplace_fields(plugin, entry, ".codebuddy-plugin 两份清单", errors)
     if entry.get("source") != "./":
         errors.append(
             f".codebuddy-plugin/marketplace.json: 条目 source="
@@ -518,6 +516,7 @@ def validate_repo_health(repo_root: Path) -> list[str]:
     errors: list[str] = []
     gitignore = repo_root / ".gitignore"
     if gitignore.exists():
+        # 此处识别直接写出的清单目录名；通配符和否定模式由 Git 自身解释。
         for raw in gitignore.read_text(encoding="utf-8").splitlines():
             line = raw.strip()
             if line.startswith("#") or not line:

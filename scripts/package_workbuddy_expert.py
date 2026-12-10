@@ -40,11 +40,13 @@ def split_frontmatter(text: str) -> tuple[dict, str]:
 
 
 def tracked_resources(root: Path) -> list[Path]:
+    # Git selects the paths. The package uses their current worktree bytes, including uncommitted edits.
     result = subprocess.run(["git", "ls-files", "-z", "--", "skills/"], cwd=root,
                             capture_output=True, check=True)
     paths = sorted(Path(name.decode("utf-8")) for name in result.stdout.split(b"\0") if name)
     for relative in paths:
         path = root / relative
+        # A tracked path can have a symlink in the worktree, even in a parent directory.
         if (not path.is_file() or any(part.is_symlink() for part in (path, *path.parents))
                 or any(p.startswith(".") or p == "__pycache__" for p in relative.parts)
                 or path.suffix in {".pyc", ".pyo"}):
@@ -64,8 +66,7 @@ def require_bilingual(value, label: str) -> None:
         require_text(value.get(lang), f"{label}.{lang}")
 
 
-def validate_expert(plugin: dict, files: dict[str, bytes]) -> None:
-    """Validate market metadata and the actual self-contained payload."""
+def _validate_market_metadata(plugin: dict) -> None:
     for key in ("name", "version", "description", "agentName", "avatar", "license", "homepage"):
         require_text(plugin.get(key), key)
     if not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", plugin["name"]):
@@ -94,6 +95,8 @@ def validate_expert(plugin: dict, files: dict[str, bytes]) -> None:
     if plugin.get("categoryId") != "15-Education":
         raise ValueError("Expected Education category")
 
+
+def _validate_agent_skills(plugin: dict, files: dict[str, bytes]) -> None:
     agent_path = f"agents/{plugin['agentName']}.md"
     if plugin.get("agents") != [f"./{agent_path}"] or agent_path not in files:
         raise ValueError("Agent name/path mismatch")
@@ -104,33 +107,105 @@ def validate_expert(plugin: dict, files: dict[str, bytes]) -> None:
     for key in ("displayName", "profession"):
         if agent.get(key) != plugin[key]:
             raise ValueError(f"Agent/plugin mismatch: {key}")
-    expected = {f"skills/{name}/SKILL.md" for name in SKILLS}
-    if ({path for path in files if path.endswith("/SKILL.md")} != expected
-            or plugin.get("skills") != [f"./skills/{name}" for name in SKILLS]
+    # The plugin lists installation paths. The Agent header lists skill names. Both must match the actual entry files.
+    expected_entries = {f"skills/{name}/SKILL.md" for name in SKILLS}
+    bundled_entries = {path for path in files if path.endswith("/SKILL.md")}
+    expected_paths = [f"./skills/{name}" for name in SKILLS]
+    if (bundled_entries != expected_entries or plugin.get("skills") != expected_paths
             or agent.get("skills") != list(SKILLS)):
         raise ValueError("Expected the suite skills in plugin and Agent")
-    for path in expected:
+    for path in expected_entries:
         header, _ = split_frontmatter(files[path].decode("utf-8"))
         for key in SKILL_FIELDS:
             require_text(header.get(key), f"{path}: {key}")
         if header["name"] != PurePosixPath(path).parent.name or header["version"] != plugin["version"]:
             raise ValueError(f"Skill identity/version mismatch: {path}")
 
+
+def _validate_bundled_resources(plugin: dict, files: dict[str, bytes]) -> None:
     avatar = files.get(plugin["avatar"], b"")
-    if (len(avatar) < 24 or len(avatar) > 500_000 or avatar[:8] != b"\x89PNG\r\n\x1a\n"
-            or struct.unpack(">II", avatar[16:24]) != (512, 512)):
+    if not (24 <= len(avatar) <= 500_000 and avatar.startswith(b"\x89PNG\r\n\x1a\n")
+            and struct.unpack(">II", avatar[16:24]) == (512, 512)):
         raise ValueError("Avatar must be a 512x512 PNG under 500 KB")
     for path in WORD_RUNTIME:
         if not files.get(path):
             raise ValueError(f"Missing bundled Word resource: {path}")
     for path, content in files.items():
-        if PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
+        archive_path = PurePosixPath(path)
+        if archive_path.is_absolute() or ".." in archive_path.parts:
             raise ValueError(f"Unsafe archive path: {path}")
         if not path.endswith(".md"):
             continue
+        # A link can resolve in the checkout even when its target was omitted from the ZIP.
         for link, target in runtime_resource_links(path, content.decode("utf-8")):
             if target not in files:
                 raise ValueError(f"Broken bundled resource: {path} -> {link}")
+
+
+def validate_expert(plugin: dict, files: dict[str, bytes]) -> None:
+    """Validate market metadata and the actual self-contained payload."""
+    _validate_market_metadata(plugin)
+    _validate_agent_skills(plugin, files)
+    _validate_bundled_resources(plugin, files)
+
+
+def _load_expert_metadata(root: Path, expert_dir: Path) -> tuple[dict, dict]:
+    core = json.loads((root / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    plugin = json.loads((expert_dir / "expert.json").read_text(encoding="utf-8"))
+    catalog = json.loads((expert_dir / "skills.json").read_text(encoding="utf-8"))
+    if set(catalog) != set(SKILLS) or plugin["name"] != core["name"]:
+        raise ValueError("Expert/catalog does not match the suite")
+    plugin.update(
+        version=core["version"],
+        license=core["license"],
+        homepage=core["homepage"],
+        skills=[f"./skills/{name}" for name in SKILLS],
+        defaultInitPrompt=plugin["quickPrompts"][0],
+    )
+    return plugin, catalog
+
+
+def _packaged_skill_entry(relative: Path, content: bytes, plugin: dict, catalog: dict) -> bytes:
+    # Add marketplace fields to the packaged header. The skill body and its relative links travel verbatim.
+    original, body = split_frontmatter(content.decode("utf-8"))
+    name = relative.parent.name
+    if name not in SKILLS or original["name"] != name or original["version"] != plugin["version"]:
+        raise ValueError(f"Skill identity/version mismatch: {relative}")
+    metadata = {
+        "name": name,
+        "description": original["description"],
+        "display_name": original["displayName"],
+        **catalog[name],
+        "version": plugin["version"],
+        "author": plugin["author"]["name"],
+    }
+    header = "\n".join(f"{key}: {json.dumps(value, ensure_ascii=False)}" for key, value in metadata.items())
+    return f"---\n{header}\n---\n{body}".encode("utf-8")
+
+
+def _collect_files(root: Path, expert_dir: Path, plugin: dict, catalog: dict) -> dict[str, bytes]:
+    files = {}
+    for relative in tracked_resources(root):
+        content = (root / relative).read_bytes()
+        if relative.name == "SKILL.md":
+            content = _packaged_skill_entry(relative, content, plugin, catalog)
+        files[relative.as_posix()] = content
+    for relative in ("agents/textbook-writer.md", "avatars/expert.png", "README.md"):
+        files[relative] = (expert_dir / relative).read_bytes()
+    files["LICENSE"] = (root / "LICENSE").read_bytes()
+    files[".codebuddy-plugin/plugin.json"] = (json.dumps(plugin, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    return files
+
+
+def _write_archive(archive: Path, expert_name: str, files: dict[str, bytes]) -> None:
+    # Fix entry order, timestamps and Unix modes so identical inputs reproduce the ZIP in the same build environment.
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+        for path, content in sorted(files.items()):
+            info = zipfile.ZipInfo(f"{expert_name}/{path}", (2020, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            bundle.writestr(info, content)
 
 
 def build(output: Path, root: Path = ROOT) -> dict:
@@ -138,51 +213,33 @@ def build(output: Path, root: Path = ROOT) -> dict:
     errors = validate(root / "skills") + validate_subject_profiles(root / "skills") + validate_manifests(root)
     if errors:
         raise ValueError("\n".join(errors))
-    source = root / "packaging/workbuddy"
-    core = json.loads((root / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
-    plugin = json.loads((source / "expert.json").read_text(encoding="utf-8"))
-    catalog = json.loads((source / "skills.json").read_text(encoding="utf-8"))
-    if set(catalog) != set(SKILLS) or plugin["name"] != core["name"]:
-        raise ValueError("Expert/catalog does not match the suite")
-    plugin.update(version=core["version"], license=core["license"], homepage=core["homepage"],
-                  skills=[f"./skills/{name}" for name in SKILLS], defaultInitPrompt=plugin["quickPrompts"][0])
-    files = {}
-    for relative in tracked_resources(root):
-        content = (root / relative).read_bytes()
-        if relative.name == "SKILL.md":
-            original, body = split_frontmatter(content.decode("utf-8"))
-            name = relative.parent.name
-            if name not in SKILLS or original["name"] != name or original["version"] != core["version"]:
-                raise ValueError(f"Skill identity/version mismatch: {relative}")
-            metadata = {"name": name, "description": original["description"],
-                        "display_name": original["displayName"], **catalog[name],
-                        "version": core["version"], "author": plugin["author"]["name"]}
-            header = "\n".join(f"{key}: {json.dumps(value, ensure_ascii=False)}" for key, value in metadata.items())
-            content = f"---\n{header}\n---\n{body}".encode("utf-8")
-        files[relative.as_posix()] = content
-    for relative in ("agents/textbook-writer.md", "avatars/expert.png", "README.md"):
-        files[relative] = (source / relative).read_bytes()
-    files["LICENSE"] = (root / "LICENSE").read_bytes()
-    files[".codebuddy-plugin/plugin.json"] = (json.dumps(plugin, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+    expert_dir = root / "packaging/workbuddy"
+    plugin, catalog = _load_expert_metadata(root, expert_dir)
+    files = _collect_files(root, expert_dir, plugin, catalog)
     validate_expert(plugin, files)
+
+    # HEAD identifies the base revision. The manifest's per-file hashes identify the bytes actually packaged.
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     dirty = bool(subprocess.check_output(
         ["git", "status", "--porcelain", "--", "skills", "packaging/workbuddy", "scripts/package_workbuddy_expert.py",
          "LICENSE", ".claude-plugin/plugin.json"], cwd=root, text=True).strip())
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"{plugin['name']}-expert-{plugin['version']}.zip"
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
-        for path, content in sorted(files.items()):
-            info = zipfile.ZipInfo(f"{plugin['name']}/{path}", (2020, 1, 1, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            bundle.writestr(info, content)
+    _write_archive(archive, plugin["name"], files)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    manifest = {"file": archive.name, "version": plugin["version"], "bytes": archive.stat().st_size,
-                "files": len(files), "sha256": digest, "source_commit": revision,
-                "source_worktree_dirty": dirty, "upload_status": "not_uploaded", "expert": plugin,
-                "contents": {path: hashlib.sha256(data).hexdigest() for path, data in sorted(files.items())}}
+    manifest = {
+        "file": archive.name,
+        "version": plugin["version"],
+        "bytes": archive.stat().st_size,
+        "files": len(files),
+        "sha256": digest,
+        "source_commit": revision,
+        "source_worktree_dirty": dirty,
+        "upload_status": "not_uploaded",
+        "expert": plugin,
+        "contents": {path: hashlib.sha256(data).hexdigest() for path, data in sorted(files.items())},
+    }
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "SHA256SUMS.txt").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
     return manifest

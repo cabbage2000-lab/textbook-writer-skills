@@ -223,6 +223,7 @@ class ValidateSkillsTest(TempDirTest):
     def test_sibling_links_resolve_anchors_and_ignore_book_templates(self):
         skill = make_skill(self.root, "skill-a", refs={"存在 文件.md": FILLER})
         doc = skill / "references" / "guide.md"
+        # 正文链接指向随技能安装的文件，围栏中的章稿链接则留给作者在教材项目中生成。
         text = ("[相邻资源](存在%20文件.md#小节)\n"
                 "```markdown\n[未来章](01-正文.md)\n```\n" + FILLER)
         doc.write_text(text, encoding="utf-8")
@@ -268,6 +269,7 @@ class ValidateSubjectProfilesTest(TempDirTest):
         self.assertTrue(any("验证手段为空" in e and "论述" in e for e in errors))
 
     def test_escaped_math_pipes_preserve_verification_column(self):
+        # 保持绝对值示例相同，只切换验证手段，确认两种结果都由第三列决定。
         for method in ("", "独立复算"):
             with self.subTest(method=method):
                 profile = GOOD_PROFILE.replace("求和 | 用独立路径复算并比对", rf"求 \|x\| | {method}")
@@ -483,6 +485,7 @@ class ValidateRepoHealthTest(TempDirTest):
         errors = validate_repo_health(self.root)
         for path in ("skills/textbook-init/SKILL.md", *WORD_RUNTIME):
             self.assertTrue(any(path in error for error in errors))
+        # 校验独立的 skills 目录时允许只有部分技能，完整套件的入口清单由仓库级检查核对。
         self.assertEqual(validate(self.root / "skills"), [])
 
     def test_missing_profile_spec_rejected(self):

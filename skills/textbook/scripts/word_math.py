@@ -42,6 +42,7 @@ class Expression:
         return token
 
     def atom(self):
+        # A braced group is one TeX argument but can contribute several sibling Office Math nodes.
         token = self.take()
         if token == "{":
             group = self.sequence()
@@ -70,6 +71,7 @@ class Expression:
             value = SYMBOLS.get(token[1:], {"\\,": " ", "\\;": " ", "\\!": "", "\\{": "{",
                                             "\\}": "}", "\\%": "%", "\\|": "‖"}.get(token))
             if value is None:
+                # Let the exporter retry the complete formula with Pandoc or retain its original TeX.
                 raise ValueError(token)
             token = value
         elif token in "}^_&#~":
@@ -80,6 +82,7 @@ class Expression:
         result = []
         while self.peek() not in ("", "}"):
             base = self.atom()
+            # TeX accepts scripts in either order. Office Math writes one base followed by subscript and superscript.
             scripts = {}
             while self.peek() in ("^", "_"):
                 kind = self.take()
@@ -100,6 +103,7 @@ class Expression:
 
 def equation(source):
     root = ET.Element(name("m:oMath"))
+    # Only split rows and cells when a complete supported matrix environment encloses the expression.
     matrix = re.fullmatch(r"\\begin\{(bmatrix|pmatrix|matrix)\}(.*?)\\end\{\1\}", source.strip(), re.S)
     if matrix:
         kind, body = matrix.groups()
@@ -123,6 +127,7 @@ def equation(source):
     else:
         parser = Expression(source)
         root.extend(parser.sequence())
+        # Within a group, '}' ends the sequence. At the top level a leftover brace means the formula is incomplete.
         if parser.peek() or not len(root):
             raise ValueError("unbalanced or empty formula")
     return root

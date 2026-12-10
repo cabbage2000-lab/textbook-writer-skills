@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 这是一个 agent skills/plugin 仓库（目标宿主：Claude Code / Codex / WorkBuddy）：产品本身是 `skills/` 下的 6 个 Markdown skill（"给模型看的程序"），没有传统应用代码。**改一行指令就可能改变 skill 的运行行为**，而结构校验和单元测试只能保证文件形态正确，行为质量必须靠 evals 真实运行来检验——这是本仓库三层防线设计的出发点。随技能分发的 Word 提取器、终稿导出器与仓库的质量、打包脚本均使用 Python 3.10+ 标准库。
 
-领域：以 UbD 逆向设计为内核的教材写作流水线（学科无关内核 + 可插拔学科档案；内置 `stem`、`humanities`、`economics` 三份档案，`humanities` 的大纲与单章两条路径已由 eval 7、8 实跑验证，`economics` 的 eval 9、10 待跑）。设计依据源自 PRD 与前期调研（本地 `docs/` 目录留存，不纳入版本库）；版本库内可查的架构决策摘要见 [docs/adr/](docs/adr/README.md)。
+领域：以 UbD 逆向设计为内核的教材写作流水线（学科无关内核 + 可插拔学科档案；内置 `stem`、`humanities`、`economics` 三份档案，`humanities` 的大纲与单章两条路径已由 eval 7、8 实跑验证，`economics` 的 eval 9、10 待跑）。设计依据、调研与架构决策记录均为本地 `docs/` 下的内部资料，不纳入版本库。
 
 ## 常用命令
 
@@ -25,6 +25,8 @@ mkdir -p .claude && ln -s ../skills .claude/skills
 
 ## 架构
 
+架构图和决策记录保存在本地 `docs/architecture/` 与 `docs/adr/`。`docs/` 全部为内部资料，整体由 Git 忽略，不加入 GitHub 源码或发布附件。
+
 1 个主 skill + 3 个子 skill + 2 个独立 skill 构成整体组合（跨 skill 以 `../<skill-name>/references/xxx.md` 相对路径互引，需整体安装，不得引入仓库外依赖）：
 
 ```text
@@ -39,7 +41,7 @@ textbook-init（独立辅助）  不入调度链：动笔前规划并创建工�
 
 **[skills/textbook/references/handoff-contract.md](skills/textbook/references/handoff-contract.md) 是全项目唯一权威定义**——阶段间交接契约、教材项目落盘布局、`.progress.json` 状态机与重入规则、进度打印/gate 停点格式、上下文隔离原则，全部以它为准。6 个 SKILL.md 一律引用它，不得各自重复定义；契约字段名上下游**逐字一致**，同义改写（如"章节树"写成"章节列表"）即破坏契约。
 
-学科差异不在上述任何位置分支，而是收拢在**学科档案**里，规格见 [skills/textbook/references/subject-profile-spec.md](skills/textbook/references/subject-profile-spec.md)：随学科变化的只有四个可变点——题型集、验证手段、认知动词与层级示例、章内段义与载体扩展；每份档案 `profiles/<id>.md` 固定四节、每节恰有一个消费者（阶段 1 / exercises / outline / chapter）。**内核只写学科无关规则，档案只写本学科增量**（通用 Bloom 动词、三类题支撑纪律、四段式脚手架逻辑、通用文体规范都留内核，档案不复制）。支持新学科 = 加一份档案 + 索引登记一行 + **回头改相邻档案第 1 节的分流规则**（新学科此前多半被某份档案当作"边界学科"收编了，旧规则还指着老去处，阶段 1 就会读到两套矛盾口径；校验脚本查不出这种矛盾），内核零改动；要改内核才能容纳的新学科，说明四点划分不够，先讨论再动手。
+学科差异不在上述任何位置分支，而是收拢在**学科档案**里，规格见 [skills/textbook/references/subject-profile-spec.md](skills/textbook/references/subject-profile-spec.md)：随学科变化的只有四个可变点——题型集、验证手段、认知动词与层级示例、章内段义与载体扩展；每份档案 `profiles/<id>.md` 固定四节，主要责任方分别为阶段 1 / exercises / outline / chapter；exercises 共享读取第 3、4 节，独立入口的档案选择与教案的委托复用关系见规格第 3 节。**内核只写学科无关规则，档案只写本学科增量**（通用 Bloom 动词、三类题支撑纪律、四段式脚手架逻辑、通用文体规范都留内核，档案不复制）。支持新学科 = 加一份档案 + 索引登记一行 + **回头改相邻档案第 1 节的分流规则**（新学科此前多半被某份档案当作"边界学科"收编了，旧规则还指着老去处，阶段 1 就会读到两套矛盾口径；校验脚本查不出这种矛盾），内核零改动；要改内核才能容纳的新学科，说明四点划分不够，先讨论再动手。
 
 理解运行时行为的关键机制（详见契约文档）：
 
@@ -65,7 +67,7 @@ textbook-init（独立辅助）  不入调度链：动笔前规划并创建工�
 - **平台搜索只认 `slug` 与 `displayName` 两个字段**，`summary` / `description` / `tags` 一概不参与召回（实测：只写在 summary 里的"四段式""UbD"搜不到，别人 tags 里的 `k12` 也搜不到）；中文不分词、按整串子串匹配（`教材 写作` 带空格 0 命中），前缀匹配得分远高于中间子串。`slug` 又不可改（见上条），所以**检索能不能被搜到，全押在 `displayName` 上**——本仓库 各技能一律以「教材写作」开头、四个字连续不被分隔符打断（用 `·`，写成「教材·写作大纲」即前功尽弃）。新增 skill 沿用这条，校验脚本守不住它。排序 score 主要吃下载量，召回不足时平台拿热门 skill 填列表，这两点改不了，别在文案上使劲；
 - 发布前用 `skillhub publish skills/<name> --dry-run` 本地预检（不发 HTTP 请求，无需登录）。发布本身要求账号已实名认证 + API Token，且**限频约每分钟 3 次**（连发 3 个后剩下的报 429，隔 80 秒重试即成功）。**平台列表卡片与 skill 详情页展示的都是 frontmatter 的 `description`**（2026-09-02 实测，网页端逐项核对；`summary` 只出现在搜索 API 的拼接串里，卡片上看不到）——所以断链警告与人类可读的中文文案都得写进 `description`，它同时承担宿主触发与平台展示两个职责。
 
-2026-09-02 已上架 v0.6.0 全部 5 个（`@user_6733bad6` 命名空间），端到端实测通过：18 条唯一跨 skill 引用全部解析、装回来的内容与仓库逐字一致。安装侧有一个没写在官方文档里的坑：`skillhub install` **加 `--namespace` 会多套一层 `@<handle>/` 目录**，宿主只扫 `skills/*/SKILL.md` 这一层，多一层就一个都发现不到且无报错。详见 [ADR 0011](docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md)。
+2026-09-02 已上架 v0.6.0 全部 5 个（`@user_6733bad6` 命名空间），端到端实测通过：18 条唯一跨 skill 引用全部解析、装回来的内容与仓库逐字一致。安装侧有一个没写在官方文档里的坑：`skillhub install` **加 `--namespace` 会多套一层 `@<handle>/` 目录**，宿主只扫 `skills/*/SKILL.md` 这一层，多一层就一个都发现不到且无报错。背景记录保存在本地 `docs/adr/0011-skillhub-distribution-and-frontmatter-metadata.md`。
 
 三套清单**不能合并**：Codex 的 plugin.json 多要 `skills: "./skills/"` 指针与一整块 `interface`（displayName / shortDescription / longDescription / developerName / category / capabilities / defaultPrompt 全必填），marketplace 条目的 `source` 是对象且必带 `policy`；CodeBuddy 与 Claude 版结构同构（skills 靠 plugin 根下的 `skills/` 自动发现），但清单目录、`owner.name` 必填这两点不同。六份清单的公共字段由 `validate_skills.py` 的 `validate_manifests` 守住不漂——发版时带 `version` 的**十一处一起升版**：六份清单里的五处（`.agents/plugins/marketplace.json` 按 Codex 规范不带 version）+ 6 个 SKILL.md 的 frontmatter（SkillHub 从这里读版本号）。后 6 处由 `validate_skill_versions` 钉在 `.claude-plugin/plugin.json` 上，漏升即校验失败。
 
