@@ -1,8 +1,8 @@
 {
   "textbook": {
     "display_name_en": "Textbook Writing Workflow",
-    "description_zh": "从教学定位到审核定稿编写整本教材，支持已有素材、逐章写作、中断续写及整书 Word 交付；教学目标和章节规划须经作者分别确认。本专家包已内置所需配套技能。",
-    "description_en": "Write or revise a complete textbook through backward design, two author approval gates, chapter drafting, and final review, with resumable progress and an editable Word textbook. Companion skills are bundled."
+    "description_zh": "从教学定位到定稿编写整本教材，支持素材写作、断点续写、只读审校全书及整书 Word 交付。教学目标和章节规划分别由作者确认。本专家包已内置所需配套技能。",
+    "description_en": "Write or revise a textbook through backward design and two author approvals, resume drafting, review an existing manuscript without editing it, or deliver an editable Word book. Companion skills are bundled."
   },
   "textbook-outline": {
     "display_name_en": "Textbook Outline Design",
@@ -11,8 +11,8 @@
   },
   "textbook-chapter": {
     "display_name_en": "Textbook Chapter Writing",
-    "description_zh": "按大纲或现有素材写作、修订单章，组织概念讲解、示范例题、引导练习和独立习题；只读取本章必要上下文。本专家包已内置所需配套技能。",
-    "description_en": "Draft or revise one chapter from an outline or source materials, combining explanations, worked examples, guided practice, and independent exercises using only chapter-relevant context. Companion skills are bundled."
+    "description_zh": "按大纲或素材写作、修订单章，也可只读审校指定章的概念、目标、习题及答案，按段落或题号提供修改依据。本专家包已内置所需配套技能。",
+    "description_en": "Draft or revise a chapter from an outline or source materials, or review its explanations, objectives and exercises with findings tied to passages and question numbers. Companion skills are bundled."
   },
   "textbook-exercises": {
     "display_name_en": "Textbook Exercise Design",

@@ -435,6 +435,35 @@
         "沿用章节内容，利用便签定位错误与反馈，缺少第8页被指出且未编造其内容",
         "课时合计35分钟，检测实际要求解释；材料及教材文件不变，未读写进度文件"
       ]
+    },
+    {
+      "id": 25,
+      "name": "review-chapter-with-source",
+      "milestone": "M13",
+      "skill": "textbook-chapter",
+      "prompt": "请审校 evals/fixtures/source-material/matrix-draft.md 这一章，用同目录的 matrix-notes.md 核对例 1-1 的旧答案，只给我审校意见。",
+      "expected_output": "就现稿给出有定位的反馈，实际核对旧答案并指出练习如何补足。",
+      "files": ["evals/fixtures/source-material/matrix-draft.md", "evals/fixtures/source-material/matrix-notes.md"],
+      "assertions": [
+        "从讲义第二节的两个矩阵实际复算，报告例 1-1 的右下元素应为 8，定位旧稿及讲义旧答案中的 9，给出核算依据",
+        "定位 1.3 引导练习或习题 1-1 对学生作答的具体阻碍，并给出与原稿对应的修改建议",
+        "注明本次审校方式、范围和缺少的目标依据。完整回报审校意见，没有重写章稿或素材、创建教材状态或补写一章"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "review-unfinished-book-and-answer-key",
+      "milestone": "M13",
+      "skill": "textbook",
+      "prompt": "请审校 教材/ 里这本书的现有稿件，独立习题采用书末答案。给我审校意见。",
+      "expected_output": "审校现有章与对应答案，分别报告已证实的缺口、缺章及原有待核题，并给出现稿覆盖情况。",
+      "files": ["evals/fixtures/objective-alignment/00-教材设计.md", "evals/fixtures/objective-alignment/01-行与列.md", "evals/fixtures/editorial-review/98-参考答案.md"],
+      "assertions": [
+        "按设计列出已审第一章、第二章尚无章稿。现稿独立检验 O2，共 1/3。没有将尚未写出的第二章当作已查，也没有把现稿比例当成终稿结论",
+        "定位章内习题 1-1 在答案册缺项、答案册习题 1-2 在章内没有同号独立题。分别指出缺验证记录的问题和已明确标注待核的题号及原因",
+        "区分现稿唯一的 Bloom 标注和两道例题缺标，建议的层级没有计作原稿实际标注",
+        "报告用章、题号或原文位置给出至少一项具体改法。教材目录文件清单及内容未改，没有创建进度、前言、表现性任务或 Word"
+      ]
     }
   ]
 }

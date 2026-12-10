@@ -72,7 +72,7 @@ AI 很乐意一章一章罗列概念，像把百科词条装订成册：没有�
 
 **这套设计还要对读者可见才算兑现**：学习目标不止留在设计文档里，章首摊开成学生能读的「读完本章，你应该能……」，章末给一份自检清单——逐条对照章首目标，拿不准就指回该重读的那一段、该自测的那道题。定稿时另生成 `00-前言.md`（写给谁、怎么用这本书、带链接的目录）与术语表里的符号约定节，读者打开这个目录知道从哪进、遇到不认识的记号知道去哪查。
 
-审稿时，可以直接说「检查这章的习题能否检验学习目标」或「检查这本教材的目标与习题是否对齐」。报告列出每条目标、题号、学生实际要做什么，以及还缺哪一步。例如，目标要求解释行列怎样配对，只填乘积的题就缺少解释；如果已有一道合适的独立题，报告会指出章末自测应指向哪里。全书终审使用同一标准，每条目标只计一次。
+说「审校第三章，只给意见」或「审校这本教材的现有稿件」，即可获得只读审校报告。报告用章、节、题号定位问题，给出依据和修改建议。全书还核查跨章术语、先修衔接和答案册，未成稿的章单列。要只查一项，可以说「检查这章的习题能否检验学习目标」。例如，目标要求解释行列配对，只填乘积的题就缺少解释。全书按有独立检验的目标去重计数。[教材审校判据](skills/textbook/agents/textbook-reviewer.md)
 
 下图是同一本《线性代数入门》的阶段 1–3 产物——教学定位、UbD 五件套（大概念）、章节树，两处 gate 停点清晰可见：
 
@@ -111,7 +111,7 @@ AI 很乐意一章一章罗列概念，像把百科词条装订成册：没有�
 | **2 · UbD 预期结果设计** | `textbook-outline` | 大概念、持久理解、核心问题、迁移目标、学习目标 | 「## 二、UbD 五件套（已确认）」 | **⏸ 是（核心 gate）** | [eval 1](evals/evals.json) |
 | **3 · 评估与章节设计** | `textbook-outline` | 章节树 + 例题计划 + 全书梯度报告 + 表现性任务 | 「## 三、章节树与梯度规划（已确认）」「## 四、表现性任务」 | **⏸ 是（次要 gate）** | [eval 1](evals/evals.json) |
 | **4 · 章节正文编写** | `textbook-chapter` → `textbook-exercises` | 四段式正文（段标题由学科档案定），每道题按档案的手段核过 | `NN-<章标题>.md` × N + `98-参考答案.md` + 术语表增量 | 否 | [eval 2, 3](evals/evals.json)、[8](evals/evals.json) |
-| **5 · 审核定稿** | `textbook`（主 skill） | 通读自检、派生学生可读版任务、生成读者入口前页 | 自检报告 + `00-前言.md` + `99-表现性任务.md` + Word 终稿 + 交付摘要 | 否 | [eval 5](evals/evals.json) |
+| **5 · 审核定稿** | `textbook`（主 skill） | 审校专家回报七项内容检查，主流程复核、派生学生版任务，第八项生成前言并检查目录 | 自检报告 + `00-前言.md` + `99-表现性任务.md` + Word 终稿 + 交付摘要 | 否 | [eval 5](evals/evals.json) |
 
 阶段 1–5 由主 skill `textbook` 调度，`.progress.json` 状态文件只由它读写——中断-续写机制本身由 [eval 4](evals/evals.json) 守着。阶段 0 不入调度链：`textbook-init` 只创建目录骨架就把你交给 `textbook`；不经 init 直接开写也可以，`textbook` 会自建默认目录。
 
@@ -373,6 +373,8 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 
 `textbook` 委托大纲和章节写作，章节与教案入口调用 `textbook-exercises` 生成并核验题目。`textbook-init` 独立规划工作目录，交付目录和下一步指引。
 
+只审现稿时，单章由 `textbook-chapter` 受理，全书或已写章节由 `textbook` 受理。两个入口在读取写作进度之前，共用内部审校专家核查指定范围，在会话交付意见后结束。整书定稿时，专家把七项内容检查回报给 `textbook`，由主流程完成前言与目录走查，生成学生版任务并导出 Word。[教材审校专家](skills/textbook/agents/textbook-reviewer.md)
+
 6 个 skill 共同遵循 [handoff-contract.md](skills/textbook/references/handoff-contract.md)，它是阶段间交接契约、教材项目落盘布局、`.progress.json` 状态机与重入规则的**全项目唯一权威定义**，契约字段名上下游逐字一致。6 个 skill 以相对路径互相引用，必须整体安装。
 
 ### 代码与构建链路
@@ -381,7 +383,7 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 
 维护素材读取时从提取器与素材工作流定位，维护终稿转换时沿导出器进入公式模块和文档写入模块。[提取器](skills/textbook/references/extract_docx.py) · [素材工作流](skills/textbook/references/source-material-workflow.md) · [导出器](skills/textbook/scripts/export_docx.py) · [公式模块](skills/textbook/scripts/word_math.py) · [文档模块](skills/textbook/scripts/word_document.py)
 
-专家包构建器用 Git 选择受跟踪资源的路径，读取当前工作区字节，并在包内保留六技能的同级布局与 Word 模块导入关系。
+WorkBuddy 专家包以 `textbook-writer` 作为平台 Agent。构建器从 Git 跟踪路径读取工作区内容，将审校定义随 `textbook` 打包，并保留六个技能的同级布局与 Word 模块导入关系。
 
 新增运行资源须先纳入版本管理，再检查实际 ZIP 的内容和解压路径。[构建器](scripts/package_workbuddy_expert.py) · [校验器](scripts/validate_skills.py) · [专家包集成测试](tests/test_workbuddy_expert.py)
 
@@ -401,6 +403,7 @@ python3 -m unittest discover -s tests    # ② 单元测试：校验逻辑本身
 | M10 | 素材驱动的出题、修订、章节映射和 Word 定位 | [用例 11–15](evals/evals.json) | 0.7.0 的 Codex 记录中，11、12、15 通过。2026-12-10 在 Codex CLI 0.175.0 新会话回归用例 15，通过 5/5。13 最终落盘及 14 的完整首章链路待验。[版本验证记录](CHANGELOG.md) |
 | M11 | 单章与全书的学习目标、习题对齐检查 | [用例 19、20](evals/evals.json) | 2026-12-07 在 Codex 复核 7 项断言通过，包括自测错指、复合目标只检验了一部分、跨章覆盖去重。 |
 | M12 | 从教材章节或教师材料备一节课，按班情设计活动、检测和反馈 | [用例 21–24](evals/evals.json) | 2026-12-10 在 Codex 独立会话通过四项用例，共生成五份教案，复核课时并重跑 18 段答案验证代码。 |
+| M13 | 教材审校，核对单章旧稿、未完稿与书末答案 | [用例 25、26](evals/evals.json) | 2026-12-10 在 Codex 中从本地解压的专家包运行，两例 7 项断言通过，审校前后输入文件哈希一致。 |
 
 逐条判定证据（断言、产物、判定记录）保存在 `evals/workspace/`（已 gitignore，不入库）；判定纪律、各用例耗时与跨宿主复跑口径见 [evals/README.md](evals/README.md)。
 

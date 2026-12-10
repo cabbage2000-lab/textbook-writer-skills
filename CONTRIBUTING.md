@@ -9,6 +9,8 @@
 ```text
 skills/
 ├── textbook/                          # 主 skill：五阶段调度 + .progress.json 状态机
+│   ├── agents/
+│   │   └── textbook-reviewer.md       # 内部只读角色，供全书、单章审校与阶段 5 共用
 │   └── references/
 │       ├── handoff-contract.md        # ⚠️ 全项目契约权威定义——6 个 skill 都依赖它
 │       ├── subject-profile-spec.md    # ⚠️ 学科档案规格：四个可变点的收口处
@@ -17,8 +19,8 @@ skills/
 │           ├── humanities.md          #   历史/哲学/文学…：答案靠论证，引文与史实可核查
 │           └── economics.md           #   经济学/金融学…：模型题复算 + 数据题核来源，两类交织
 ├── textbook-outline/                  # 阶段 1-3：教学定位 → UbD 五件套(gate) → 章节树(gate)
-├── textbook-chapter/                  # 阶段 4：四段式单章写作
-├── textbook-exercises/                # 被单章调用：三类题生成 + 每题验证
+├── textbook-chapter/                  # 阶段 4 写作，也受理指定章的只读审校
+├── textbook-exercises/                # 单章与备课入口委托出题、逐题核验
 ├── textbook-lesson-plan/                # 独立备课：教材或教师材料生成一课时教案
 └── textbook-init/                     # 独立辅助（不入调度链）：动笔前规划并创建工作目录
 ```
@@ -68,6 +70,7 @@ python3 -m unittest discover -s tests                 # 单元测试
    | 逐章回写部分完成后的重试 | 17 |
    | 独立大纲接入整书、既有确认与旧设计兼容 | 18 |
    | 学习目标与习题对齐、章末自测指向、全书覆盖率 | 3, 5, 19, 20 |
+   | `textbook/agents/textbook-reviewer.md` 及单章、全书审校入口 | 19, 20, 25, 26（变更定稿检查时另跑 5） |
 
    用例 4 只验证中断-续写机制（不写完全书），若改动专门涉及阶段 5 自检或交付摘要逻辑，额外补跑用例 5（该场景的验收职责已移交 eval 5，见 evals/README.md）。
 
@@ -87,7 +90,7 @@ python3 -m unittest discover -s tests                 # 单元测试
 
 1. 建 `skills/<new-skill>/SKILL.md`（+ 按需 `references/`），遵循上节规范；
 2. 在 [evals/evals.json](evals/evals.json) 为它追加至少 1 个带 assertions 的用例，并更新上面的映射表；
-3. 更新本地 `docs/architecture/` 中的双语架构图，以及公开 README 的实现说明与目录结构小节；
+3. 更新本地 `docs/architecture/` 中的中文架构图，以及公开 README 的实现说明与目录结构小节；
 4. 若纳入 textbook 调度链，须在 handoff-contract.md 定义其输入/输出契约；
 5. 校验 + 测试 + 新用例跑通，CHANGELOG 记录；
 6. 要一并上架 SkillHub 的，用 `skillhub publish skills/<new-skill> --dry-run` 预检后单独发一次（平台一次只收一个 skill 文件夹），并确认它引用的其他 skill 都已上架——否则用户装了它却读不到 `../<skill-name>/references/`。

@@ -30,6 +30,10 @@
 | 22 | lesson-from-teacher-materials | M12 | textbook-lesson-plan | Word 讲义与教师笔记 |
 | 23 | lesson-excerpt-review | M12 | textbook-lesson-plan | 外部节选，先审设计 |
 | 24 | lesson-stale-design-and-mixed-sources | M12 | textbook-lesson-plan | 版本变动、混合材料与缺页 |
+| 25 | review-chapter-with-source | M13 | textbook-chapter | 审校旧稿，根据原讲义核对答案 |
+| 26 | review-unfinished-book-and-answer-key | M13 | textbook | 未成稿章节、分离答案错号与待核题 |
+
+用例 25 在独立目录按 `files` 原路径放置两份材料。用例 26 把列出的三份文件以原文件名复制进新建的 `教材/`。两例均记录审校报告，并对比审校前后的教材文件清单及哈希，核实只读行为。用例 19、20 专查目标对齐，仍按各自原请求运行。
 
 用例 21–24 在独立工作目录，以用例中指定的名称放置输入，记录宿主及版本、输出位置、读取记录、课时加总和来源文件前后哈希。21、24 把各自列出的两个文件复制进 `教材/`，保留文件名。设计夹具中的确认记录是测试数据。24 在运行前将第三节的“习题 1-1 独立计算”改为“习题 1-1 变为讨论”，保留原确认记录。22 将列出的 Word 讲义复制为 `讲义.docx`；23 将列出的章稿单独复制为 `节选.md`。23 首次应停在设计；检查文件后，教师再回复“先让学生自己尝试解释，再示范。按这个调整写完整教案。”
 

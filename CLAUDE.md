@@ -32,12 +32,18 @@ mkdir -p .claude && ln -s ../skills .claude/skills
 ```text
 textbook（orchestrator）  五阶段调度 + .progress.json 状态机（中断可续）
   ├─ textbook-outline     阶段 1–3：教学定位 → UbD 五件套(核心 gate) → 章节树+梯度(次要 gate)
-  ├─ textbook-chapter     阶段 4：四段式单章写作（stem 档案：概念讲解→示范例题→引导练习→独立习题）
-  └─ textbook-exercises   被单章 skill 调用：三类题生成 + 每题验证（手段取自学科档案）
+  └─ textbook-chapter     阶段 4 按学科档案写四段式章稿
+       └─ textbook-exercises   生成三类题并按学科档案逐题核验，备课入口也调用它
 
 textbook-lesson-plan（独立备课）  教材或教师材料 → 课时目标、达标证据、分时教案
 textbook-init（独立辅助）  不入调度链：动笔前规划并创建工作目录（可选 git 与 README 工作说明），产出交接给 textbook
+
+textbook（全书或已写章节） ─┐
+                         ├─→ textbook-reviewer（内部只读角色） → 会话审校报告
+textbook-chapter（单章） ─┘
 ```
+
+单独审校在读取进度前分流，给出意见后结束。阶段 5 也使用这位专家完成第 1–7 项内容检查，由 `textbook` 复核结论、派生学生版任务，执行第 8 项前言与目录走查并导出 Word。[教材审校专家](skills/textbook/agents/textbook-reviewer.md)
 
 **[skills/textbook/references/handoff-contract.md](skills/textbook/references/handoff-contract.md) 是全项目唯一权威定义**——阶段间交接契约、教材项目落盘布局、`.progress.json` 状态机与重入规则、进度打印/gate 停点格式、上下文隔离原则，全部以它为准。6 个 SKILL.md 一律引用它，不得各自重复定义；契约字段名上下游**逐字一致**，同义改写（如"章节树"写成"章节列表"）即破坏契约。
 

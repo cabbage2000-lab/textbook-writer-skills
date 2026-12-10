@@ -74,7 +74,7 @@ An AI will happily list concepts chapter after chapter, like encyclopedia entrie
 
 **None of this counts as delivered until the reader can see it.** Learning objectives no longer live only in the design document: each chapter opens with a student-facing "after this chapter, you should be able to…" and closes with a self-check list that walks those same objectives one by one, pointing back to the section to reread and the exercise to try. At sign-off the pipeline also writes `00-前言.md` (who the book is for, how to use it, a linked table of contents) and a symbol-conventions section in the glossary — so a reader opening the directory knows where to start and where to look up an unfamiliar notation.
 
-Ask “Do the exercises in this chapter assess its learning objectives?” to review a draft, or request the same check for the whole book. The report names the exercise, what the student must do and any part of the objective still untested. For example, asking for a matrix product tests calculation. An objective about explaining row-by-column pairing needs a prompt that asks for that explanation. The book review counts each independently assessed objective once.
+Ask “Review chapter three and give me your findings” or “Review the chapters written so far.” The read-only report identifies the passage or exercise, explains the issue and suggests a change. A book review also checks terminology across chapters, prerequisites and the answer key, and identifies unwritten chapters. For a focused review, ask “Do the exercises assess this chapter’s objectives?” Computing a matrix product tests calculation. An objective about explaining row-by-column pairing needs a prompt that asks for the explanation. The book review counts each independently assessed objective once. [Textbook review criteria](skills/textbook/agents/textbook-reviewer.md)
 
 Below: stages 1–3 for *Introduction to Linear Algebra* — scoping, the five UbD elements (Big Ideas), the chapter tree, with both gate stops clearly visible.
 
@@ -113,7 +113,7 @@ One table for the whole picture: who does what at each stage, which file the out
 | **2 · UbD desired results** | `textbook-outline` | Big Ideas, Enduring Understandings, Essential Questions, Transfer Goals, Learning Objectives | §「## 二、UbD 五件套（已确认）」 | **⏸ Yes (primary gate)** | [eval 1](evals/evals.json) |
 | **3 · Assessment & chapter design** | `textbook-outline` | Chapter tree + exercise plan + book-wide gradient report + performance task | §「## 三、章节树与梯度规划（已确认）」and §「## 四、表现性任务」 | **⏸ Yes (secondary gate)** | [eval 1](evals/evals.json) |
 | **4 · Chapter prose** | `textbook-chapter` → `textbook-exercises` | Four-part chapters (section titles come from the subject profile); every answer checked by the profile's method | `NN-<章标题>.md` × N + `98-参考答案.md` + glossary increments | No | [eval 2, 3](evals/evals.json), [8](evals/evals.json) |
-| **5 · Review and sign-off** | `textbook` (orchestrator) | Full read-through self-check, derive the student-facing task, generate the reader's front matter | Self-check report + `00-前言.md` + `99-表现性任务.md` + Word textbook + delivery summary | No | [eval 5](evals/evals.json) |
+| **5 · Review and sign-off** | `textbook` (orchestrator) | The reviewer returns seven content checks. The orchestrator verifies the findings, derives the student task and handles the preface and contents in check eight. | Self-check report + `00-前言.md` + `99-表现性任务.md` + Word textbook + delivery summary | No | [eval 5](evals/evals.json) |
 
 Stages 1–5 are driven by the orchestrator `textbook`, and `.progress.json` is read and written by it alone — the interrupt-and-resume mechanism itself is guarded by [eval 4](evals/evals.json). Stage 0 sits outside the pipeline: `textbook-init` only creates the scaffold and hands you to `textbook`. Skipping it is fine — `textbook` will create a default directory on its own.
 
@@ -345,6 +345,8 @@ The author supplies a writing request. The workflow scopes the book, defines UbD
 
 `textbook` delegates outlining and chapter writing. Chapter and lesson entries call `textbook-exercises` to generate and verify questions. `textbook-init` independently prepares the workspace and hands over the directory with next-step instructions.
 
+For an existing draft, `textbook-chapter` handles one chapter and `textbook` handles the book or the chapters written so far. Both route to the same internal reviewer before any progress lookup. A review request ends with findings in chat. During finalization the reviewer returns seven content checks to `textbook`, which prepares and checks the preface and contents, derives the student task and exports Word. [Textbook reviewer](skills/textbook/agents/textbook-reviewer.md)
+
 All six skills follow [handoff-contract.md](skills/textbook/references/handoff-contract.md), the **single authoritative definition for the whole project** of handoff fields, textbook project files, the `.progress.json` state machine and recovery rules. Contract field names match throughout the workflow. The six skills reference each other by relative path and must be installed together.
 
 ### Implementation and build paths
@@ -353,7 +355,7 @@ Bundled Python scripts extract Word material and export the final edition. Hosts
 
 Start with the extractor and source workflow when changing material ingestion. Follow the exporter into the math and document modules when changing the Word edition. [Extractor](skills/textbook/references/extract_docx.py) · [Source workflow](skills/textbook/references/source-material-workflow.md) · [Exporter](skills/textbook/scripts/export_docx.py) · [Math module](skills/textbook/scripts/word_math.py) · [Document module](skills/textbook/scripts/word_document.py)
 
-Git selects tracked resource paths, the builder reads current worktree bytes, and the archive preserves the six sibling skills and Word module imports.
+The WorkBuddy bundle exposes `textbook-writer` as its platform Agent. The builder reads tracked resources from the worktree and packages the reviewer inside `textbook`, preserving the six sibling skills and Word module imports.
 
 Track new runtime resources before checking the actual ZIP contents and extracted paths. [Builder](scripts/package_workbuddy_expert.py) · [Validator](scripts/validate_skills.py) · [Bundle integration tests](tests/test_workbuddy_expert.py)
 
@@ -373,6 +375,7 @@ Track new runtime resources before checking the actual ZIP contents and extracte
 | M10 | Source-based exercises, revision, chapter mapping and Word locators | [Cases 11–15](evals/evals.json) | For 0.7.0, Codex passed 11, 12 and 15. A fresh Codex CLI 0.175.0 session passed case 15 at 5/5 on 2026-12-10. Case 13’s final save and case 14’s complete first-chapter handoff await acceptance. [Version verification records](CHANGELOG.md) |
 | M11 | Chapter and book reviews of objective–exercise alignment | [Cases 19 and 20](evals/evals.json) | All seven assertions passed in Codex on 2026-12-07, including incorrect self-check references, partially assessed objectives and objectives revisited across chapters. |
 | M12 | Lesson plans from textbook chapters or teacher materials | [Cases 21–24](evals/evals.json) | Four cases passed in independent Codex sessions on 2026-12-10. Five lesson plans had the requested duration and all 18 embedded Python checks passed on replay. |
+| M13 | Editorial review of an existing chapter and an unfinished book with an answer key | [Cases 25 and 26](evals/evals.json) | On 2026-12-10, Codex ran both cases from the locally extracted expert package. All seven assertions passed and the input files had identical hashes before and after review. |
 
 Per-assertion evidence (assertions, artifacts, verdicts) lives in `evals/workspace/` (gitignored). Judging discipline, per-case runtimes, and the terms for re-running on another host are in [evals/README.md](evals/README.md).
 

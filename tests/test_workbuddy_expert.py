@@ -198,6 +198,7 @@ class WorkBuddyExpertTest(unittest.TestCase):
 
     def test_missing_resources_are_rejected(self):
         for path in ("skills/textbook/SKILL.md", "skills/textbook/references/handoff-contract.md",
+                     "skills/textbook/agents/textbook-reviewer.md",
                      "skills/textbook-lesson-plan/SKILL.md", "skills/textbook-lesson-plan/references/lesson-format.md",
                      "skills/textbook/references/profiles/economics.md",
                      *packager.WORD_RUNTIME, "avatars/expert.png"):
