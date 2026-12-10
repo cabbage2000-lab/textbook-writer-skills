@@ -113,7 +113,7 @@ One table for the whole picture: who does what at each stage, which file the out
 | **2 · UbD desired results** | `textbook-outline` | Big Ideas, Enduring Understandings, Essential Questions, Transfer Goals, Learning Objectives | §「## 二、UbD 五件套（已确认）」 | **⏸ Yes (primary gate)** | [eval 1](evals/evals.json) |
 | **3 · Assessment & chapter design** | `textbook-outline` | Chapter tree + exercise plan + book-wide gradient report + performance task | §「## 三、章节树与梯度规划（已确认）」and §「## 四、表现性任务」 | **⏸ Yes (secondary gate)** | [eval 1](evals/evals.json) |
 | **4 · Chapter prose** | `textbook-chapter` → `textbook-exercises` | Four-part chapters (section titles come from the subject profile); every answer checked by the profile's method | `NN-<章标题>.md` × N + `98-参考答案.md` + glossary increments | No | [eval 2, 3](evals/evals.json), [8](evals/evals.json) |
-| **5 · Review and sign-off** | `textbook` (orchestrator) | Full read-through self-check, derive the student-facing task, generate the reader's front matter | Self-check report + `00-前言.md` + `99-表现性任务.md` + delivery summary | No | [eval 5](evals/evals.json) |
+| **5 · Review and sign-off** | `textbook` (orchestrator) | Full read-through self-check, derive the student-facing task, generate the reader's front matter | Self-check report + `00-前言.md` + `99-表现性任务.md` + Word textbook + delivery summary | No | [eval 5](evals/evals.json) |
 
 Stages 1–5 are driven by the orchestrator `textbook`, and `.progress.json` is read and written by it alone — the interrupt-and-resume mechanism itself is guarded by [eval 4](evals/evals.json). Stage 0 sits outside the pipeline: `textbook-init` only creates the scaffold and hands you to `textbook`. Skipping it is fine — `textbook` will create a default directory on its own.
 
@@ -252,13 +252,17 @@ Say what you want in your own words and the host will match the right skill; nam
 
 | What you'd say | Lands on | What you get back |
 | --- | --- | --- |
-| `用 textbook 写一本《线性代数入门》教材` | `textbook` | A textbook directory: `00-前言.md` (the reader's way in: preface + how to use it + linked contents) + `00-教材设计.md` + one `NN-<章标题>.md` per chapter + `98-参考答案.md` + `术语表.md` (terms + symbol conventions) + `99-表现性任务.md` + `.progress.json` |
+| `用 textbook 写一本《线性代数入门》教材` | `textbook` | An editable Word textbook in `终稿/线性代数入门.docx` with linked contents, chapters and appendices, plus the working files: `00-前言.md` (the reader's way in: preface + how to use it + linked contents) + `00-教材设计.md` + one `NN-<章标题>.md` per chapter + `98-参考答案.md` + `术语表.md` (terms + symbol conventions) + `99-表现性任务.md` + `.progress.json` |
 | `用 textbook-outline 设计一份数据结构教材大纲` | `textbook-outline` | `00-教材设计.md`: scoping + the five UbD elements + chapter tree with exercise plan + book-wide Bloom gradient report |
 | `用 textbook-chapter 按大纲写第三章` (also works for a deep-dive technical article with full worked examples) | `textbook-chapter` | One `NN-<章标题>.md`: chapter intro → chapter objectives → concept exposition → worked examples → guided practice → independent exercises → chapter summary (with self-check) |
 | `用 textbook-exercises 出几道矩阵乘法的练习题` | `textbook-exercises` | Three kinds of exercises (worked / guided / independent) + Bloom level tags + a verification record per exercise (runnable recomputation code where the answer can be recomputed, sources and check notes where it can only be checked; under `economics` both kinds appear in one chapter) |
 | “Plan a 40-minute lesson from chapter three for each of my two classes.” | `textbook-lesson-plan` | Teacher-facing Markdown with goals traced to the chapter, timed activities, assessment criteria and feedback suited to each class |
 | “Use my handout and these student errors to plan a revision lesson.” | `textbook-lesson-plan` | A lesson plan grounded in the supplied materials, with source locations and answer checks. Ask to review the design first to see the goals, evidence and timing before drafting. |
 | `用 textbook-init 初始化教材工作目录` | `textbook-init` | A directory scaffold (git version control and a README brief, both optional), then hands you to `textbook` to start writing |
+
+### Where is the final Word textbook?
+
+Open **`终稿/<book title>.docx`** in the book project. It includes the preface, linked contents, chapters, performance tasks, glossary and, for books with separate answers, an answer appendix. Revise the Markdown sources and run sign-off again to refresh the document. [Export command and rendering details](skills/textbook/references/handoff-contract.md#33-word-终稿)
 
 ### Starting from a Word document, notes, or an existing draft
 

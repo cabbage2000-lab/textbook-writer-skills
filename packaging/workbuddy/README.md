@@ -19,8 +19,7 @@
 
 ## 交付与依赖
 
-交付以 Markdown 为主：前言与目录、教学设计、各章正文、参考答案、表现性任务、术语表及进度状态。
-读者从 `00-前言.md` 进入，作者保留 `00-教材设计.md`；新项目的独立习题答案单独放在 `98-参考答案.md`。
+读者打开 `终稿/<教材名>.docx`，可从书内目录跳转到各章与附录。项目保留 Markdown 章稿及进度，作者保留 `00-教材设计.md`；新项目的独立习题答案单独放在 `98-参考答案.md`。
 进度保存在用户教材目录，可中断续写。图片补齐和出版排版不包含在文字定稿中。
 
 - 本地材料读写、核验命令由 WorkBuddy 按权限提供。Word `.docx` 提取需要 Python 3.10+，无第三方 Python 依赖。
@@ -31,7 +30,7 @@
 
 ## 包内容与许可
 
-`agents/textbook-writer.md` 是专家入口；`skills/` 保存六个完整技能、交接契约、三个学科档案和 Word 提取脚本。
+`agents/textbook-writer.md` 是专家入口；`skills/` 保存六个完整技能、交接契约、三个学科档案和 Word 提取与整书导出脚本。
 技能同级安装在一个包内，相对引用保持有效。项目采用 [MIT License](LICENSE)。
 头像为使用内置 imagegen 生成的原创教材编写主题插画。
 反馈：https://github.com/cabbage2000-lab/textbook-writer-skills/issues

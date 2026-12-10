@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from validate_skills import (  # noqa: E402
     SUITE_SKILLS,
-    WORD_EXTRACTOR,
+    WORD_RUNTIME,
     validate,
     validate_manifests,
     validate_repo_health,
@@ -470,7 +470,10 @@ class ValidateRepoHealthTest(TempDirTest):
         make_profile_layer(self.root / "skills", {"demo": GOOD_PROFILE})
         for name in SUITE_SKILLS:
             make_skill(self.root / "skills", name)
-        (self.root / WORD_EXTRACTOR).write_text("# extractor\n", encoding="utf-8")
+        for relative in WORD_RUNTIME:
+            path = self.root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("# script\n", encoding="utf-8")
         self.assertEqual(validate_repo_health(self.root), [])
 
     def test_distribution_requires_every_skill_and_word_extractor(self):
@@ -478,7 +481,7 @@ class ValidateRepoHealthTest(TempDirTest):
             if name != "textbook-init":
                 make_skill(self.root / "skills", name)
         errors = validate_repo_health(self.root)
-        for path in ("skills/textbook-init/SKILL.md", WORD_EXTRACTOR):
+        for path in ("skills/textbook-init/SKILL.md", *WORD_RUNTIME):
             self.assertTrue(any(path in error for error in errors))
         self.assertEqual(validate(self.root / "skills"), [])
 

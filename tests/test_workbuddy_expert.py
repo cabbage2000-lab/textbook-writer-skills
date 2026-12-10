@@ -1,14 +1,17 @@
 """Exercise the real expert ZIP, including use outside the source checkout."""
 
+import base64
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
+from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import package_workbuddy_expert as packager
@@ -87,11 +90,83 @@ class WorkBuddyExpertTest(unittest.TestCase):
         for name, content in self.files.items():
             self.assertEqual((self.installed / name).read_bytes(), content)
 
+    def test_export_student_word_from_installed_suite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory).resolve()
+            sources = {
+                "00-前言.md": "# 测试教材\n## 目录\n[第一章](<01-甲 乙.md>) · [术语](术语表.md#符号)",
+                "01-甲 乙.md": "# 第一章\n**章内例题** $x^2$\n"
+                              "<details><summary>提示一</summary>\n提示内容\n</details>\n"
+                              "| 项 | 值 |\n|---|---|\n| $O(|V|+|E|)$ | `A|B` |\n"
+                              "```python\nprint('**literal**')\n```\n![示意](图.png)",
+                "02-结语.md": "# 第二章\n- [ ] 能完成迁移任务",
+                "98-参考答案.md": "# 参考答案\n独立习题解答位置",
+                "99-表现性任务.md": "# 表现性任务\n提交作品",
+                "术语表.md": "# 术语表\n## 符号\n变量",
+                "00-教材设计.md": "内部设计标记",
+                ".progress.json": "只允许主技能读取",
+            }
+            for key, value in sources.items():
+                (project / key).write_text(value, encoding="utf-8")
+            (project / "图.png").write_bytes(base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAFUlEQVR4nGOU96tkwA2Y"
+                "8MgxjFxpACG/APp0Rp3vAAAAAElFTkSuQmCC"))
+            script = self.installed / "skills/textbook/scripts/export_docx.py"
+            def invoke(layout):
+                return subprocess.run([sys.executable, "-B", str(script), "--project", str(project),
+                                       "--title", "甲/乙", "--chapters", "2", "--answer-layout", layout],
+                                      cwd=project, env=dict(os.environ, PATH=""), capture_output=True, text=True)
+
+            separate = invoke("separate")
+            self.assertEqual(separate.returncode, 0, separate.stderr)
+            dest = project / "终稿/甲_乙.docx"
+            self.assertEqual(Path(separate.stdout.strip()), dest)
+            ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+                  "m": "http://schemas.openxmlformats.org/officeDocument/2006/math"}
+            with zipfile.ZipFile(dest) as z:
+                self.assertIsNone(z.testzip())
+                body = ET.fromstring(z.read("word/document.xml"))
+                self.assertIn("word/media/image1.png", z.namelist())
+                self.assertIsNotNone(body.find(".//m:sSup", ns))
+                rows = body.findall(".//w:tbl/w:tr", ns)
+                self.assertEqual([len(row.findall("w:tc", ns)) for row in rows], [2, 2])
+                anchors = {v.get("{%s}name" % ns["w"]) for v in body.findall(".//w:bookmarkStart", ns)}
+                links = [v.get("{%s}anchor" % ns["w"]) for v in body.findall(".//w:hyperlink", ns)]
+                self.assertEqual(len(links), 2)
+                self.assertTrue(set(links) <= anchors)
+                text = "".join(body.itertext())
+                self.assertIn("print('**literal**')", text)
+                self.assertIn("提示一", text)
+                self.assertNotIn("<details>", text)
+                self.assertNotIn("内部设计标记", text)
+                self.assertLess(text.index("第二章"), text.index("独立习题解答位置"))
+            for key, value in sources.items():
+                self.assertEqual((project / key).read_text(encoding="utf-8"), value)
+            old = dest.read_bytes()
+            chapter = project / "02-结语.md"
+            chapter.write_text("# 第二章\n![插图](缺图.png)", encoding="utf-8")
+            self.assertNotEqual(invoke("separate").returncode, 0)
+            self.assertEqual(dest.read_bytes(), old)
+            chapter.write_text(sources[chapter.name], encoding="utf-8")
+            # Older inline projects can still have an unrelated/stale answer file.
+            self.assertEqual(invoke("inline").returncode, 0)
+            with zipfile.ZipFile(dest) as z:
+                self.assertNotIn("独立习题解答位置", z.read("word/document.xml").decode())
+            old = dest.read_bytes()
+            (project / "98-参考答案.md").unlink()
+            missing = invoke("separate")
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("98-参考答案.md", missing.stderr)
+            self.assertEqual(dest.read_bytes(), old)
+            self.assertEqual(invoke("inline").returncode, 0)
+            with zipfile.ZipFile(dest) as z:
+                self.assertNotIn("独立习题解答位置", z.read("word/document.xml").decode())
+
     def test_missing_resources_are_rejected(self):
         for path in ("skills/textbook/SKILL.md", "skills/textbook/references/handoff-contract.md",
                      "skills/textbook-lesson-plan/SKILL.md", "skills/textbook-lesson-plan/references/lesson-format.md",
                      "skills/textbook/references/profiles/economics.md",
-                     "skills/textbook/references/extract_docx.py", "avatars/expert.png"):
+                     *packager.WORD_RUNTIME, "avatars/expert.png"):
             with self.subTest(path=path):
                 files = dict(self.files)
                 del files[path]

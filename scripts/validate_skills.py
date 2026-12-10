@@ -66,6 +66,9 @@ SUITE_SKILLS = (
     "textbook-lesson-plan",
 )
 WORD_EXTRACTOR = "skills/textbook/references/extract_docx.py"
+WORD_RUNTIME = (WORD_EXTRACTOR, *(
+    f"skills/textbook/scripts/{name}.py" for name in ("export_docx", "word_document", "word_math")
+))
 FENCED_BLOCK = re.compile(
     r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL
 )
@@ -537,7 +540,7 @@ def validate_repo_health(repo_root: Path) -> list[str]:
                 f"{dirname}/: 出现了不该有的内容 {extra}——该目录只放清单文件，"
                 "skills/ 必须在仓库根（plugin 根），放错位置装上后一个 skill 都加载不到"
             )
-    expected = [f"skills/{name}/SKILL.md" for name in SUITE_SKILLS] + [WORD_EXTRACTOR]
+    expected = [f"skills/{name}/SKILL.md" for name in SUITE_SKILLS] + list(WORD_RUNTIME)
     for relative in expected:
         if not (repo_root / relative).is_file():
             errors.append(f"{relative}: 套件缺少运行所需的文件")

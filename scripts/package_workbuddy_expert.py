@@ -13,7 +13,7 @@ import subprocess
 import zipfile
 
 from validate_skills import (
-    SUITE_SKILLS as SKILLS, WORD_EXTRACTOR, runtime_resource_links,
+    SUITE_SKILLS as SKILLS, WORD_RUNTIME, runtime_resource_links,
     validate, validate_manifests, validate_subject_profiles,
 )
 
@@ -120,8 +120,9 @@ def validate_expert(plugin: dict, files: dict[str, bytes]) -> None:
     if (len(avatar) < 24 or len(avatar) > 500_000 or avatar[:8] != b"\x89PNG\r\n\x1a\n"
             or struct.unpack(">II", avatar[16:24]) != (512, 512)):
         raise ValueError("Avatar must be a 512x512 PNG under 500 KB")
-    if not files.get(WORD_EXTRACTOR):
-        raise ValueError(f"Missing bundled Word extractor: {WORD_EXTRACTOR}")
+    for path in WORD_RUNTIME:
+        if not files.get(path):
+            raise ValueError(f"Missing bundled Word resource: {path}")
     for path, content in files.items():
         if PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
             raise ValueError(f"Unsafe archive path: {path}")

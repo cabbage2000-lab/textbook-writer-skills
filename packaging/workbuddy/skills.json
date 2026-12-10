@@ -1,8 +1,8 @@
 {
   "textbook": {
     "display_name_en": "Textbook Writing Workflow",
-    "description_zh": "从教学定位到审核定稿编写整本教材，支持已有素材、逐章写作与中断续写；教学目标和章节规划须经作者分别确认。本专家包已内置所需配套技能。",
-    "description_en": "Write or revise a complete textbook through backward design, two author approval gates, chapter drafting, and final review, with resumable progress. Companion skills are bundled."
+    "description_zh": "从教学定位到审核定稿编写整本教材，支持已有素材、逐章写作、中断续写及整书 Word 交付；教学目标和章节规划须经作者分别确认。本专家包已内置所需配套技能。",
+    "description_en": "Write or revise a complete textbook through backward design, two author approval gates, chapter drafting, and final review, with resumable progress and an editable Word textbook. Companion skills are bundled."
   },
   "textbook-outline": {
     "display_name_en": "Textbook Outline Design",
