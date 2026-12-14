@@ -4,10 +4,12 @@ import base64
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/textbook/scripts"))
-from export_docx import Book
+from export_docx import Book, export
 from word_document import image_size, name
 
 
@@ -51,6 +53,45 @@ class ImageStructureTest(unittest.TestCase):
                 with self.subTest(cut=cut):
                     with self.assertRaises(ValueError):
                         image_size(data[:cut])
+
+
+class ExerciseEvidenceTest(unittest.TestCase):
+    """Use the actual exporter for both layouts. The exercise has two checks and one status."""
+
+    def test_multipart_evidence_stays_with_its_answer(self):
+        question = "#### 习题 1-1【Bloom：应用】\n求列表 [2, 1] 的和与长度。\n"
+        evidence = (
+            "**参考答案**：和为 3，长度为 2。\n"
+            "**验证**：✅ 已验证（Python 复算）\n"
+            "```python\nitems = [2, 1]\n"
+            "assert sum(items) == 3\nassert len(items) == 2\n```\n"
+        )
+        for layout in ("inline", "separate"):
+            with self.subTest(layout=layout), tempfile.TemporaryDirectory() as folder:
+                project = Path(folder)
+                sources = {
+                    "00-教材设计.md": "作者专用独立检验安排",
+                    "00-前言.md": "# 前言\n[例章](01-例章.md)",
+                    "01-例章.md": "# 例章\n## 1.4 独立习题\n" + question
+                               + (evidence if layout == "inline" else "") + "## 本章小结\n",
+                    "98-参考答案.md": "# 参考答案\n## 第 1 章 例章\n### 习题 1-1\n" + evidence,
+                    "99-表现性任务.md": "# 表现性任务\n提交计算过程",
+                    "术语表.md": "# 术语表\n## 术语\n列表",
+                }
+                for filename, content in sources.items():
+                    (project / filename).write_text(content, encoding="utf-8")
+                with ZipFile(export(project, "练习", 1, layout)) as book:
+                    doc = ET.fromstring(book.read("word/document.xml"))
+                text = "".join(doc.itertext())
+                self.assertNotIn("作者专用", text)
+                self.assertEqual(text.count("已验证"), 1)
+                self.assertLess(text.index("求列表"), text.index("和为 3"))
+                self.assertLess(text.index("和为 3"), text.index("已验证"))
+                for check in ("assert sum(items) == 3", "assert len(items) == 2"):
+                    self.assertEqual(text.count(check), 1)
+                    self.assertLess(text.index("已验证"), text.index(check))
+                    self.assertLess(text.index(check), text.index("表现性任务"))
+                    self.assertEqual(text.index(check) < text.index("本章小结"), layout == "inline")
 
 
 class MarkdownBlocksTest(unittest.TestCase):
