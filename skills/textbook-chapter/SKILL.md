@@ -3,7 +3,7 @@ name: textbook-chapter
 description: 按大纲切片与 UbD 锚点写作、修订或只读审校一章教材。可依据已有 Word 文档、笔记、讲义及章稿，检查目标与习题、概念讲解、术语、素材及答案。写作采用概念讲解、示范、引导、独立习题四段式。触发语如“根据这份讲义写一章”“润色这一章”“审校第三章”“检查这章的习题能否检验学习目标”。全书审校和项目内修订由 textbook 调度。需与 textbook 系列其余 skill 同级安装。
 slug: textbook-chapter
 displayName: 教材写作·单章正文
-version: 0.9.0
+version: 0.10.0
 summary: 按四段式写一章正文——概念讲解、示范例题、引导练习、独立习题；只接收输入契约、不读其他章正文，长教材不爆上下文。需与 textbook 系列其余 skill 同级安装。
 ---
 
